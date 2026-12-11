@@ -4,7 +4,16 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [2.3.0-fork.1] – 2026-12-11
+
+Fork of 2.2.0 with the changes proposed upstream (below) plus these fork-only options:
+
+- `preset: lock | cover`: a ready-made `states:` map for a lock or a garage door.
+- `theme: liquid`: the classic look as tinted glass, keeping all your colours.
+- `fill_style: gradient` (+ `style.fill_start_color`): a trail that builds as you slide.
+- `header_position: start | end` and `header_width`: the name beside the track.
+- `style` keys `row_gap` (card), `track_opacity`, `font_weight`.
+- Defaults: 16px between sliders (upstream 8px), medium prompt text (upstream 400).
 
 ### Added
 
