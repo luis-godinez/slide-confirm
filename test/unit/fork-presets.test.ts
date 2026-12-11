@@ -68,6 +68,21 @@ describe("fork: presets", () => {
 		expect(s.states!.unlocked.direction).toBe("rtl");
 	});
 
+	it("colours follow Home Assistant's state palette, with a fallback for each", () => {
+		const [l, c] = normalizeConfig(card([lock(), { entity: "cover.garage", preset: "cover" }]))
+			.config.sliders;
+		expect(l.states!.locked.style).toMatchObject({
+			handle_color: expect.stringContaining("--state-lock-locked-color"),
+			pending_color: expect.stringContaining("--state-lock-pending-color"),
+			fill_color: expect.stringContaining("--state-lock-pending-color"),
+			icon_color: "#1c1c1c",
+		});
+		expect(l.states!.unlocked.style!.handle_color).toContain("--state-lock-unlocked-color");
+		expect(l.states!.unlocked.style!.handle_color).toContain("#f44336");
+		expect(c.states!.closed.style!.handle_color).toContain("--state-inactive-color");
+		expect(c.states!.open.style!.handle_color).toContain("--state-cover-active-color");
+	});
+
 	it("precedence: preset < card style < slider options < user states", () => {
 		const s = normalizeConfig(
 			card(

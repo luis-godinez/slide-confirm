@@ -4,6 +4,19 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [2.3.0-fork.2] – 2026-12-11
+
+### Changed
+
+- `preset: lock | cover` colours now follow Home Assistant's state palette (the colours the
+  tile and entity cards use, so a theme that restyles them restyles the slider): locked
+  green, unlocked red, closed grey, open purple; the trail and the waiting glow use the
+  in-progress colour (orange for locking/unlocking, purple for opening/closing). They were
+  grey and blue, with the theme's primary colour while waiting. Icons are dark or white per
+  colour, each at least 3:1; the trail is a little lighter (`fill_opacity: 0.6`) so text over
+  it stays readable on dark dashboards. Any colour you set yourself still wins.
+- The failed handle's icon is always white on the error red.
+
 ## [2.3.0-fork.1] – 2026-12-11
 
 Fork of 2.2.0 with the changes proposed upstream (below) plus these fork-only options:

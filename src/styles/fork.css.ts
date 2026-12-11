@@ -15,6 +15,14 @@ export const forkStyles = css`
 		font-weight: var(--slide-confirm-font-weight, 500);
 	}
 
+	/* ---- failure icon ----
+	   The failed handle is the error red whatever the state colours are, so its icon is
+	   white (as Home Assistant pairs it), not the confirmed text colour, which a preset may
+	   darken for an orange or green waiting handle. */
+	.failed-hold .handle {
+		color: var(--text-primary-color, #fff);
+	}
+
 	/* ---- fill_style: gradient ------------------------------------------------------
 	   A trail from the resting edge (fill_start_color, default transparent) to fill_color
 	   at the handle. It runs to the handle's far edge and ends in a cap with the handle's
