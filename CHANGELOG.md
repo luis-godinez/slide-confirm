@@ -18,6 +18,8 @@ All notable changes to this project are documented here. The format follows
 - `style` keys `icon_color` (the handle icon before confirming) and `fill_color` (the fill
   that follows the handle, separately from the confirmed handle colour). Like every style key
   they can be set per `states` entry, e.g. a dark icon on a coloured handle in one state.
+- README recipes: a lock and a garage door, each one slider that works both ways, with
+  waiting and failure texts.
 
 ### Changed
 
