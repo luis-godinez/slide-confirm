@@ -678,6 +678,65 @@ describe("slide-confirm-slider: waiting and failure", () => {
 	});
 });
 
+describe("slide-confirm-slider: icon and fill colours", () => {
+	it("icon_color colours the handle icon at rest; the confirmed colours still apply after", async () => {
+		const { root, handle, drag } = await mount(
+			baseConfig({
+				reset_delay: 60_000,
+				style: { icon_color: "rgb(1, 2, 3)", confirmed_text_color: "rgb(250, 250, 250)" },
+			}),
+		);
+		expect(getComputedStyle(handle).color).toBe("rgb(1, 2, 3)");
+		await drag(0, 1);
+		expect(root.classList.contains("confirmed")).toBe(true);
+		expect(getComputedStyle(handle).color).toBe("rgb(250, 250, 250)");
+	});
+
+	it("fill_color colours the fill, separately from the confirmed handle", async () => {
+		const { root, handle, drag } = await mount(
+			baseConfig({
+				reset_delay: 60_000,
+				style: { fill_color: "rgb(10, 20, 30)", confirmed_color: "rgb(200, 0, 0)" },
+			}),
+		);
+		// Read final colours, not the start of the 300 ms colour transition.
+		const noTransitions = document.createElement("style");
+		noTransitions.textContent = "* { transition: none !important; }";
+		root.getRootNode().appendChild(noTransitions);
+		await drag(0, 1);
+		expect(getComputedStyle(root.querySelector(".fill")!).backgroundColor).toBe("rgb(10, 20, 30)");
+		expect(getComputedStyle(handle).backgroundColor).toBe("rgb(200, 0, 0)");
+	});
+
+	it("both follow the entity's state through states:", async () => {
+		const entry = {
+			direction: "ltr" as const,
+			text_unconfirmed: "Slide",
+			text_confirmed: "Done",
+			icon_unconfirmed: "mdi:lock",
+			icon_confirmed: "mdi:check",
+			confirm_action: baseConfig().confirm_action,
+		};
+		const config = baseConfig({
+			entity: "lock.front_door",
+			states: {
+				locked: { ...entry, style: { icon_color: "rgb(0, 0, 0)" } },
+				unlocked: {
+					...entry,
+					direction: "rtl",
+					style: { handle_color: "rgb(255, 166, 0)", icon_color: "rgb(17, 17, 17)" },
+				},
+			},
+		});
+		const { el, handle } = await mount(config, hassWith("lock.front_door", "unlocked"));
+		expect(getComputedStyle(handle).backgroundColor).toBe("rgb(255, 166, 0)");
+		expect(getComputedStyle(handle).color).toBe("rgb(17, 17, 17)");
+		el.hass = hassWith("lock.front_door", "locked");
+		await el.updateComplete;
+		expect(getComputedStyle(handle).color).toBe("rgb(0, 0, 0)");
+	});
+});
+
 describe("slide-confirm-slider: disconnect", () => {
 	it("is back at rest after being removed and re-added while confirmed", async () => {
 		// Home Assistant disconnects cards on view switches and edit mode.
