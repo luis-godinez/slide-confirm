@@ -168,3 +168,32 @@ describe("fork: row_gap", () => {
 		expect(warnings.join()).toMatch(/row_gap` only applies in the card's own `style`/);
 	});
 });
+
+describe("fork: theme liquid", () => {
+	it("renders under its own class, keeping the classic track layer and the user's colours", async () => {
+		const { root, handle } = await mount(
+			slider({ theme: "liquid", style: { handle_color: "rgb(30, 144, 255)" } }),
+		);
+		expect(root.classList.contains("liquid")).toBe(true);
+		expect([...root.classList].some((c) => c.startsWith("theme-"))).toBe(false);
+		expect(getComputedStyle(root.querySelector(".track")!, "::before").display).not.toBe("none");
+		expect(getComputedStyle(handle).getPropertyValue("--_tint").trim()).toBe("rgb(30, 144, 255)");
+	});
+
+	it("the held lens clears, and the trail is already under it on press", async () => {
+		const { root, handle, xAt, pointer, settle } = await mount(
+			slider({ theme: "liquid", fill_style: "gradient" }),
+		);
+		const rest = getComputedStyle(handle).backgroundImage;
+		pointer("pointerdown", xAt(0));
+		await settle();
+		expect(root.classList.contains("away")).toBe(true);
+		expect(getComputedStyle(handle).backgroundImage).not.toBe(rest);
+	});
+
+	it("other themes are unaffected", async () => {
+		const { root } = await mount(slider({ theme: "ios" }));
+		expect(root.classList.contains("theme-ios")).toBe(true);
+		expect(root.classList.contains("liquid")).toBe(false);
+	});
+});

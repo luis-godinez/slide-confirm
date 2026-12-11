@@ -45,7 +45,12 @@ const THEME_SELECT = {
 		mode: "dropdown",
 		options: THEMES.map((value) => ({
 			value,
-			label: value === "ios" ? "iOS" : value[0].toUpperCase() + value.slice(1),
+			label:
+				value === "ios"
+					? "iOS"
+					: value === "liquid"
+						? "Liquid glass (keeps your colors)"
+						: value[0].toUpperCase() + value.slice(1),
 		})),
 	},
 };
