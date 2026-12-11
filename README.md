@@ -11,6 +11,33 @@ while you are out. A slide across the full width of your phone is hard to do by 
 > sliding, a `style:` block for colors and sizes, entity awareness, keyboard access and a test
 > suite. v1 configs keep working unchanged. See [Migrating from v1](#migrating-from-v1).
 
+## This fork
+
+This is a fork of [itsbrianburton/slide-confirm](https://github.com/itsbrianburton/slide-confirm).
+The general fixes and features are proposed upstream; the options below are fork-only. Install
+it in HACS as a custom repository and enable **Show beta versions** for it (fork releases are
+tagged `x.y.z-fork.n`).
+
+| Option                                          | Where                   | What                                                                                                                                                                                                                          |
+| ----------------------------------------------- | ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `preset: lock \| cover`                         | slider (needs `entity`) | A ready-made `states:` map: per-state text, icons, colours and explicit services. Only the two resting states are listed, so jammed / offline / moving disable the slider. Your own `states:` entries override it key by key. |
+| `theme: liquid`                                 | card or slider          | The classic look as tinted glass. Unlike the other themes it keeps every colour and per-state style.                                                                                                                          |
+| `fill_style: gradient`                          | card or slider          | The fill becomes a trail that fades in from the resting edge and builds as you slide. `style.fill_start_color` sets its start colour.                                                                                         |
+| `header_position: start \| end`, `header_width` | card or slider          | Name (and an explicit `icon`) beside the track instead of above it; a fixed width lines tracks up.                                                                                                                            |
+| `style.row_gap`                                 | card                    | Space between sliders. Default **16px** here (upstream 8px).                                                                                                                                                                  |
+| `style.track_opacity`, `style.font_weight`      | anywhere `style` goes   | Track colour opacity (default 0.38) and prompt weight (default **500** here, upstream 400).                                                                                                                                   |
+
+```yaml
+type: custom:slide-confirm-card
+theme: liquid
+fill_style: gradient
+header_position: start
+header_width: 50px
+sliders:
+  - { name: Front, entity: lock.front, preset: lock, confirm_timeout: 12000 }
+  - { name: Garage, entity: cover.garage_door, preset: cover }
+```
+
 ## Demo
 
 **[Try it in your browser](https://itsbrianburton.github.io/slide-confirm/demo/)**, no Home
