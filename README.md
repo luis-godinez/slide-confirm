@@ -20,13 +20,26 @@ shows each action the card would send. It includes the [themes](#themes), the
 
 To run it locally from a clone: `npm install`, then `npm run demo`.
 
-## Screenshot
+## In action
 
-![Screenshot](https://github.com/itsbrianburton/slide-confirm/raw/main/img/screenshot.png)
+One slider that unlocks and locks. It waits for the lock to report back before resting on the
+other side ([recipe](#lock-one-slider-that-unlocks-and-locks)):
 
-## Screencast
+![A lock slider: slide to unlock, "Unlocking…", then slide back to lock](https://github.com/itsbrianburton/slide-confirm/raw/main/img/lock.gif)
 
-https://github.com/itsbrianburton/slide-confirm/assets/29252421/086edb77-23ae-4556-b6ee-6a4669253dd2
+A garage door on a dark dashboard, waiting while the door moves
+([recipe](#garage-door-one-slider-that-opens-and-closes)):
+
+![A garage door slider opening and closing on a dark theme](https://github.com/itsbrianburton/slide-confirm/raw/main/img/garage.gif)
+
+When the lock doesn't answer, the slider says so where you left the handle, then goes back
+([waiting and failure](#waiting-and-failure)):
+
+![A lock that doesn't respond: the handle turns red at the end, then glides back](https://github.com/itsbrianburton/slide-confirm/raw/main/img/failure.gif)
+
+Let go before the end and nothing happens:
+
+![Releasing the handle half way: it springs back](https://github.com/itsbrianburton/slide-confirm/raw/main/img/release-early.gif)
 
 ## Installation
 
@@ -501,6 +514,7 @@ npm run demo      # standalone demo page with a fake Home Assistant
 npm test          # unit tests (Node) and component tests (Chromium via Playwright)
 npm run check     # lint, format, typecheck, test, build
 npm run build     # dist/slide-confirm.js (not committed; releases attach it)
+npm run gifs      # re-record the README GIFs in img/ from the current build
 ```
 
 Releases are cut from a tag by GitHub Actions; see [docs/releasing.md](docs/releasing.md).
