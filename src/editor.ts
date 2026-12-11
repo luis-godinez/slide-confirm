@@ -59,6 +59,7 @@ const STYLE_SCHEMA: HaFormSchema[] = [
 			{ name: "track_height", selector: { text: {} } },
 			{ name: "border_radius", selector: { text: {} } },
 			{ name: "font_size", selector: { text: {} } },
+			{ name: "font_weight", selector: { text: {} } },
 		],
 	},
 	{
@@ -75,9 +76,47 @@ const STYLE_SCHEMA: HaFormSchema[] = [
 			{ name: "failed_color", selector: { text: {} } },
 			{ name: "icon_color", selector: { text: {} } },
 			{ name: "fill_color", selector: { text: {} } },
+			{ name: "fill_start_color", selector: { text: {} } },
 		],
 	},
 	{ name: "fill_opacity", selector: { number: { min: 0, max: 1, step: 0.05, mode: "slider" } } },
+	{ name: "track_opacity", selector: { number: { min: 0, max: 1, step: 0.05, mode: "slider" } } },
+];
+
+/** Fork: fill and header layout, on the card (as defaults) and on each slider. */
+const LAYOUT_FIELDS: HaFormSchema[] = [
+	{
+		type: "grid",
+		name: "",
+		schema: [
+			{
+				name: "fill_style",
+				selector: {
+					select: {
+						mode: "dropdown",
+						options: [
+							{ value: "solid", label: "Solid" },
+							{ value: "gradient", label: "Gradient trail" },
+						],
+					},
+				},
+			},
+			{
+				name: "header_position",
+				selector: {
+					select: {
+						mode: "dropdown",
+						options: [
+							{ value: "top", label: "Above the track" },
+							{ value: "start", label: "Beside, at the start" },
+							{ value: "end", label: "Beside, at the end" },
+						],
+					},
+				},
+			},
+			{ name: "header_width", selector: { text: {} } },
+		],
+	},
 ];
 
 export const CARD_SCHEMA: HaFormSchema[] = [
@@ -90,11 +129,12 @@ export const CARD_SCHEMA: HaFormSchema[] = [
 		],
 	},
 	{ name: "theme", selector: THEME_SELECT },
+	...LAYOUT_FIELDS,
 	{
 		type: "expandable",
 		name: "style",
 		title: "Style defaults for all sliders",
-		schema: STYLE_SCHEMA,
+		schema: [{ name: "row_gap", selector: { text: {} } }, ...STYLE_SCHEMA],
 	},
 ];
 
@@ -183,6 +223,7 @@ export const SLIDER_SCHEMA: HaFormSchema[] = [
 				],
 			},
 			{ name: "disabled_states", selector: { text: { multiple: true } } },
+			...LAYOUT_FIELDS,
 		],
 	},
 	{ type: "expandable", name: "style", title: "Style", schema: STYLE_SCHEMA },
@@ -225,6 +266,13 @@ const LABELS: Record<string, string> = {
 	failed_color: "Failed color",
 	icon_color: "Handle icon color",
 	fill_color: "Fill color",
+	fill_start_color: "Gradient start color",
+	track_opacity: "Track opacity",
+	font_weight: "Font weight",
+	row_gap: "Space between sliders",
+	fill_style: "Fill",
+	header_position: "Name and icon position",
+	header_width: "Name column width",
 };
 
 const HELPERS: Record<string, string> = {
@@ -318,8 +366,18 @@ export class SlideConfirmCardEditor extends LitElement implements LovelaceCardEd
 	private _cardChanged(ev: CustomEvent<{ value: Partial<CardConfigInput> }>): void {
 		ev.stopPropagation();
 		if (!this._config) return;
-		const { header, direction, theme, style } = ev.detail.value;
-		this._commit({ ...this._config, header, direction, theme, style });
+		const { header, direction, theme, style, fill_style, header_position, header_width } =
+			ev.detail.value;
+		this._commit({
+			...this._config,
+			header,
+			direction,
+			theme,
+			style,
+			fill_style,
+			header_position,
+			header_width,
+		});
 	}
 
 	private _sliderChanged(index: number, ev: CustomEvent<{ value: SliderConfigInput }>): void {
@@ -365,6 +423,9 @@ export class SlideConfirmCardEditor extends LitElement implements LovelaceCardEd
 			direction: c.direction,
 			theme: c.theme,
 			style: c.style,
+			fill_style: c.fill_style,
+			header_position: c.header_position,
+			header_width: c.header_width,
 		};
 
 		return html`

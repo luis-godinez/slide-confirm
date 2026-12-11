@@ -24,6 +24,7 @@ const LENGTH_KEYS: ReadonlySet<keyof StyleConfig> = new Set<keyof StyleConfig>([
 	"track_height",
 	"border_radius",
 	"font_size",
+	"row_gap",
 ]);
 
 /** Later layers win. Undefined layers and keys are skipped. */
