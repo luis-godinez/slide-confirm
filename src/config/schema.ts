@@ -24,6 +24,8 @@ export const THEMES = [
 	"mono",
 	"hazard",
 	"aurora",
+	// Fork: the classic look in tinted glass; unlike the others it keeps every colour.
+	"liquid",
 ] as const;
 
 export type SliderTheme = (typeof THEMES)[number];
