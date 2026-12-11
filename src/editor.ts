@@ -146,6 +146,18 @@ export const CARD_SCHEMA: HaFormSchema[] = [
 export const SLIDER_SCHEMA: HaFormSchema[] = [
 	{ name: "entity", selector: { entity: {} } },
 	{
+		name: "preset",
+		selector: {
+			select: {
+				mode: "dropdown",
+				options: [
+					{ value: "lock", label: "Lock (locked ⇄ unlocked)" },
+					{ value: "cover", label: "Cover / garage door (closed ⇄ open)" },
+				],
+			},
+		},
+	},
+	{
 		type: "grid",
 		name: "",
 		schema: [
@@ -276,6 +288,7 @@ const LABELS: Record<string, string> = {
 	font_weight: "Font weight",
 	row_gap: "Space between sliders",
 	fill_style: "Fill",
+	preset: "Preset",
 	header_position: "Name and icon position",
 	header_width: "Name column width",
 };
@@ -320,6 +333,7 @@ const sliderTitle = (raw: SliderConfigInput, index: number): string =>
 	`Slider ${index + 1}`;
 
 const actionSummary = (slider: SliderConfigInput): string => {
+	if (typeof slider.preset === "string") return `Preset: ${slider.preset}`;
 	if (slider.states && typeof slider.states === "object") return "Actions per entity state";
 	const a = slider.confirm_action;
 	if (!a || typeof a !== "object") return "No action";

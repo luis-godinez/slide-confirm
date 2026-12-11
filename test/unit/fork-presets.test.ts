@@ -1,0 +1,130 @@
+import { describe, expect, it } from "vitest";
+import { normalizeConfig } from "../../src/config";
+
+const card = (sliders: unknown[], extra: Record<string, unknown> = {}) => ({ sliders, ...extra });
+const lock = (extra: Record<string, unknown> = {}) => ({
+	entity: "lock.front",
+	preset: "lock",
+	...extra,
+});
+
+describe("fork: presets", () => {
+	it("lock: two listed states with explicit services aimed at the entity", () => {
+		const { config, warnings } = normalizeConfig(card([lock()]));
+		expect(warnings).toEqual([]);
+		const s = config.sliders[0];
+		expect(s).toMatchObject({
+			reset_delay: 0,
+			confirm_timeout: 20_000,
+			icon_unconfirmed: "mdi:lock-alert",
+		});
+		expect(Object.keys(s.states!).sort()).toEqual(["locked", "unlocked"]);
+		expect(s.states!.locked).toMatchObject({
+			direction: "ltr",
+			text_unconfirmed: "Slide to unlock",
+			text_pending: "Unlocking…",
+			icon_pending: "mdi:lock-clock",
+			confirm_action: {
+				action: "perform-action",
+				perform_action: "lock.unlock",
+				target: { entity_id: "lock.front" },
+			},
+		});
+		expect(s.states!.unlocked).toMatchObject({
+			direction: "rtl",
+			confirm_action: { perform_action: "lock.lock" },
+		});
+		for (const st of ["unavailable", "unknown", "jammed", "unlocking", "locking", "open"]) {
+			expect(s.states).not.toHaveProperty(st);
+		}
+	});
+
+	it("cover: open/close by state, 60 s timeout, hourglass while moving", () => {
+		const s = normalizeConfig(card([{ entity: "cover.garage", preset: "cover" }])).config
+			.sliders[0];
+		expect(s.confirm_timeout).toBe(60_000);
+		expect(s.states!.closed.confirm_action.perform_action).toBe("cover.open_cover");
+		expect(s.states!.open.confirm_action.perform_action).toBe("cover.close_cover");
+		expect(s.states!.closed.icon_pending).toBe("mdi:timer-sand");
+		expect(s.states).not.toHaveProperty("opening");
+	});
+
+	it("never lets a slider-level action collapse both states onto one service (editor defaults)", () => {
+		const s = normalizeConfig(
+			card([
+				lock({
+					text_unconfirmed: "Slide to confirm",
+					icon_unconfirmed: "mdi:chevron-right",
+					confirm_action: {
+						action: "perform-action",
+						perform_action: "lock.unlock",
+						target: { entity_id: "lock.front" },
+					},
+				}),
+			]),
+		).config.sliders[0];
+		expect(s.states!.locked.confirm_action.perform_action).toBe("lock.unlock");
+		expect(s.states!.unlocked.confirm_action.perform_action).toBe("lock.lock");
+		expect(s.states!.unlocked.direction).toBe("rtl");
+	});
+
+	it("precedence: preset < card style < slider options < user states", () => {
+		const s = normalizeConfig(
+			card(
+				[
+					lock({
+						style: { handle_color: "seagreen" },
+						text_pending: "Working…",
+						states: { unlocked: { style: { handle_color: "crimson" } } },
+					}),
+				],
+				{ style: { fill_color: "orange" } },
+			),
+		).config.sliders[0];
+		expect(s.states!.locked.style!.handle_color).toBe("seagreen");
+		expect(s.states!.locked.style).not.toHaveProperty("fill_color");
+		expect(s.states!.locked.text_pending).toBe("Working…");
+		expect(s.states!.unlocked.style!.handle_color).toBe("crimson");
+		expect(s.states!.locked.text_unconfirmed).toBe("Slide to unlock");
+	});
+
+	it("user states add and override entries; slider keys beat preset defaults", () => {
+		const s = normalizeConfig(
+			card([
+				lock({
+					reset_delay: 2000,
+					confirm_timeout: 15_000,
+					states: {
+						locked: { text_unconfirmed: "Unlock" },
+						jammed: {
+							text_unconfirmed: "Jammed: slide to retry",
+							confirm_action: {
+								action: "perform-action",
+								perform_action: "lock.lock",
+								target: { entity_id: "lock.front" },
+							},
+						},
+					},
+				}),
+			]),
+		).config.sliders[0];
+		expect(s).toMatchObject({ reset_delay: 2000, confirm_timeout: 15_000 });
+		expect(s.states!.locked.text_unconfirmed).toBe("Unlock");
+		expect(s.states!.locked.confirm_action.perform_action).toBe("lock.unlock");
+		expect(s.states!.jammed.text_unconfirmed).toBe("Jammed: slide to retry");
+	});
+
+	it("needs an entity, warns on a domain mismatch, rejects unknown presets, never mutates input", () => {
+		expect(() => normalizeConfig(card([{ preset: "lock" }]))).toThrow(/preset needs `entity`/);
+		expect(() => normalizeConfig(card([{ entity: "lock.x", preset: "alarm" }]))).toThrow(
+			/preset must be one of: lock, cover/,
+		);
+		expect(
+			normalizeConfig(card([{ entity: "switch.gate", preset: "cover" }])).warnings.join(),
+		).toMatch(/meant for cover\.\* entities/);
+		const input = card([lock({ states: { locked: {} } })]);
+		const before = JSON.stringify(input);
+		normalizeConfig(input);
+		expect(JSON.stringify(input)).toBe(before);
+	});
+});

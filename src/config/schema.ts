@@ -38,6 +38,10 @@ export const FILL_STYLES: readonly FillStyle[] = ["solid", "gradient"];
 export type HeaderPosition = "top" | "start" | "end";
 export const HEADER_POSITIONS: readonly HeaderPosition[] = ["top", "start", "end"];
 
+/** Fork: ready-made `states:` maps for common two-state entities. */
+export type SliderPreset = "lock" | "cover";
+export const PRESETS: readonly SliderPreset[] = ["lock", "cover"];
+
 /** Fork: card-level layout defaults that sliders inherit. */
 export interface CardLayout {
 	fill_style?: FillStyle;
@@ -257,6 +261,8 @@ export interface SliderConfigInput {
 	reset_delay?: number;
 	confirm_timeout?: number;
 	haptic?: boolean;
+	/** Fork: expands into a `states:` map; see config/presets.ts. */
+	preset?: SliderPreset;
 	fill_style?: FillStyle;
 	header_position?: HeaderPosition;
 	header_width?: string | number;

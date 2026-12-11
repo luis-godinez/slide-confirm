@@ -11,6 +11,7 @@ import {
 	type CardLayout,
 	FILL_STYLES,
 	HEADER_POSITIONS,
+	PRESETS,
 	SLIDE_DIRECTIONS,
 	type SliderTheme,
 	THEMES,
@@ -23,6 +24,7 @@ import {
 	STYLE_KEYS,
 	type StyleConfig,
 } from "./schema";
+import { applyPreset } from "./presets";
 
 /**
  * Thrown for configs the card cannot render. Home Assistant shows the message
@@ -71,6 +73,7 @@ const KNOWN_SLIDER_KEYS: ReadonlySet<string> = new Set([
 	"fill_style",
 	"header_position",
 	"header_width",
+	"preset",
 	"show_header",
 	"theme",
 	"disabled_states",
@@ -113,7 +116,7 @@ export function normalizeConfig(raw: unknown): NormalizeResult {
 	const cardStyle = normalizeStyle(input.style, "`style`", warnings);
 
 	const sliders = input.sliders.map((slider, index) => {
-		const result = normalizeSlider(slider, index, cardDirection, cardTheme, cardLayout);
+		const result = normalizeSlider(slider, index, cardDirection, cardTheme, cardLayout, cardStyle);
 		warnings.push(...result.warnings);
 		legacy ||= result.legacy;
 		return result.config;
@@ -189,12 +192,43 @@ function normalizeSlider(
 	cardDirection: SlideDirection,
 	cardTheme?: SliderTheme,
 	cardLayout: CardLayout = {},
+	cardStyle?: StyleConfig,
 ): SliderResult {
 	const where = `Slider ${index + 1}`;
 	if (!isObject(raw)) throw new ConfigError(`${where} must be an object`);
-	const input = raw as SliderConfigInput;
+	let input = raw as SliderConfigInput;
 	const warnings: string[] = [];
 	let legacy = false;
+
+	// Fork: a preset is sugar for a `states:` map plus a few slider defaults; expand it
+	// first. It is the lowest layer the user controls: preset < card style < slider
+	// options < the user's own `states:` entries. A slider-level action or direction never
+	// overrides the preset's per-state ones (that would collapse both states onto one
+	// service, e.g. a lock that cannot lock).
+	const preset = normalizeOneOf(input.preset, PRESETS, `${where}.preset`);
+	if (preset !== undefined) {
+		const presetEntity = optionalString(input.entity, `${where}.entity`);
+		if (!presetEntity) throw new ConfigError(`${where}.preset needs \`entity\``);
+		const set = (v: unknown) => v !== undefined && v !== null && v !== "";
+		const sliderKeys = new Set(
+			STATE_KEYS.filter(
+				(key) =>
+					key !== "style" &&
+					key !== "confirm_action" &&
+					key !== "direction" &&
+					(set(input[key]) ||
+						Object.entries(LEGACY_SLIDER_KEYS).some(
+							([old, now]) => now === key && set(input[old]),
+						)),
+			),
+		);
+		const ownStyle = isObject(input.style) ? (input.style as Record<string, unknown>) : {};
+		const styleKeys = new Set([
+			...Object.keys(cardStyle ?? {}),
+			...Object.keys(ownStyle).filter((k) => set(ownStyle[k])),
+		]);
+		input = applyPreset(input, preset, presetEntity, { sliderKeys, styleKeys }, warnings, where);
+	}
 
 	// Resolve v1 camelCase keys. The v2 key wins when both are present.
 	const text: Partial<Record<keyof SliderConfig, string>> = {};

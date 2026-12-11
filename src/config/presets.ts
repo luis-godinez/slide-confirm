@@ -1,0 +1,155 @@
+import type { SliderConfigInput, SliderPreset, SliderStateInput, StyleConfig } from "./schema";
+
+/**
+ * Presets expand into an ordinary `states:` map before normalization, so they
+ * add no runtime behaviour of their own. Only the two resting states are
+ * listed: transitional and fault states (locking, unlocking, jammed, open,
+ * opening, closing, unavailable, unknown) stay unlisted, which disables the
+ * slider and shows Home Assistant's own state text. An offline lock is never
+ * presented as locked.
+ */
+
+/** Resting look: off-side grey, on-side blue, white icon. */
+const OFF_STYLE: StyleConfig = { handle_color: "gray", fill_color: "gray", icon_color: "white" };
+const ON_STYLE: StyleConfig = {
+	handle_color: "dodgerblue",
+	fill_color: "dodgerblue",
+	icon_color: "white",
+};
+
+interface PresetDefinition {
+	/** Slider-level defaults, applied only where the user left the key unset. */
+	slider: Partial<SliderConfigInput>;
+	states: (entity: string) => Record<string, SliderStateInput>;
+	/** Entity domain the preset is written for; anything else gets a warning. */
+	domain: string;
+}
+
+const action = (service: string, entity: string) => ({
+	action: "perform-action",
+	perform_action: service,
+	target: { entity_id: entity },
+});
+
+export const PRESET_DEFINITIONS: Readonly<Record<SliderPreset, PresetDefinition>> = {
+	lock: {
+		domain: "lock",
+		// The slider-level icon shows in unlisted states (jammed, offline, …), where the
+		// slider is disabled: a warning, not a chevron that suggests it can be slid.
+		slider: { reset_delay: 0, confirm_timeout: 20_000, icon_unconfirmed: "mdi:lock-alert" },
+		states: (entity) => ({
+			locked: {
+				direction: "ltr",
+				text_unconfirmed: "Slide to unlock",
+				text_pending: "Unlocking…",
+				icon_unconfirmed: "mdi:lock",
+				icon_pending: "mdi:lock-clock",
+				style: OFF_STYLE,
+				confirm_action: action("lock.unlock", entity),
+			},
+			unlocked: {
+				direction: "rtl",
+				text_unconfirmed: "Slide to lock",
+				text_pending: "Locking…",
+				icon_unconfirmed: "mdi:lock-open-variant",
+				icon_pending: "mdi:lock-clock",
+				style: ON_STYLE,
+				confirm_action: action("lock.lock", entity),
+			},
+		}),
+	},
+	cover: {
+		domain: "cover",
+		// Garage doors commonly take 15-25 s to travel; pending holds through opening/closing.
+		slider: { reset_delay: 0, confirm_timeout: 60_000, icon_unconfirmed: "mdi:garage-alert" },
+		states: (entity) => ({
+			closed: {
+				direction: "ltr",
+				text_unconfirmed: "Slide to open",
+				text_pending: "Opening…",
+				icon_unconfirmed: "mdi:garage",
+				icon_pending: "mdi:timer-sand",
+				style: OFF_STYLE,
+				confirm_action: action("cover.open_cover", entity),
+			},
+			open: {
+				direction: "rtl",
+				text_unconfirmed: "Slide to close",
+				text_pending: "Closing…",
+				icon_unconfirmed: "mdi:garage-open",
+				icon_pending: "mdi:timer-sand",
+				style: ON_STYLE,
+				confirm_action: action("cover.close_cover", entity),
+			},
+		}),
+	},
+};
+
+const isObject = (v: unknown): v is Record<string, unknown> =>
+	typeof v === "object" && v !== null && !Array.isArray(v);
+
+/** What the user set above the preset, which the preset must not override. */
+export interface PresetOverrides {
+	/** `states:`-entry keys the user set on the slider itself (text, icons, direction, action). */
+	sliderKeys: ReadonlySet<string>;
+	/** Style keys the user set on the card or the slider. */
+	styleKeys: ReadonlySet<string>;
+}
+
+/**
+ * Returns a copy of `input` with the preset folded in. A preset is the lowest
+ * layer of user-facing config: precedence is built-in defaults < preset <
+ * card `style` < slider options < the user's own `states:` entries (key by
+ * key, `style` key by key). Never mutates `input`.
+ */
+export function applyPreset(
+	input: SliderConfigInput,
+	preset: SliderPreset,
+	entity: string,
+	overrides: PresetOverrides,
+	warnings: string[],
+	where: string,
+): SliderConfigInput {
+	const def = PRESET_DEFINITIONS[preset];
+	const domain = entity.split(".")[0];
+	if (domain !== def.domain) {
+		warnings.push(
+			`${where}: \`preset: ${preset}\` is meant for ${def.domain}.* entities, not ${entity}`,
+		);
+	}
+
+	const out: SliderConfigInput = { ...input };
+	delete out.preset;
+	for (const [key, value] of Object.entries(def.slider)) {
+		if (out[key] === undefined || out[key] === null) out[key] = value;
+	}
+
+	const base = def.states(entity);
+	// Drop whatever the user set on the card or slider, so their value applies to every state.
+	for (const entry of Object.values(base)) {
+		for (const key of overrides.sliderKeys) delete entry[key];
+		if (entry.style) {
+			const style: Record<string, unknown> = { ...entry.style };
+			for (const key of overrides.styleKeys) delete style[key];
+			entry.style = style as StyleConfig;
+		}
+	}
+	const own = isObject(input.states) ? (input.states as Record<string, unknown>) : {};
+	const states: Record<string, SliderStateInput> = {};
+	for (const key of new Set([...Object.keys(base), ...Object.keys(own)])) {
+		const presetEntry = base[key];
+		const userEntry = own[key];
+		if (!isObject(userEntry)) {
+			// null / missing: keep the preset's entry; a non-object is reported by normalizeStates.
+			states[key] = (presetEntry ?? userEntry) as SliderStateInput;
+			continue;
+		}
+		const style =
+			presetEntry?.style || userEntry.style
+				? { ...presetEntry?.style, ...(isObject(userEntry.style) ? userEntry.style : {}) }
+				: undefined;
+		states[key] = { ...presetEntry, ...userEntry, ...(style ? { style } : {}) };
+	}
+	out.states = states;
+	return out;
+}
