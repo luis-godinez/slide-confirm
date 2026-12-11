@@ -20,7 +20,8 @@ export const cardStyles = css`
 	.card-content {
 		display: flex;
 		flex-direction: column;
-		gap: var(--slide-confirm-row-gap, 8px);
+		/* Fork default: 16px (upstream 8px), clearance for a thumb between tracks. */
+		gap: var(--slide-confirm-row-gap, 16px);
 	}
 
 	slide-confirm-slider::part(slider) {

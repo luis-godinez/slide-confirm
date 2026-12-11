@@ -11,7 +11,8 @@ export const forkStyles = css`
 		opacity: var(--slide-confirm-track-opacity, 0.38);
 	}
 	.text {
-		font-weight: var(--slide-confirm-font-weight, 400);
+		/* Fork default: medium, the built-in themes' own weight (upstream classic: 400). */
+		font-weight: var(--slide-confirm-font-weight, 500);
 	}
 
 	/* ---- fill_style: gradient ------------------------------------------------------

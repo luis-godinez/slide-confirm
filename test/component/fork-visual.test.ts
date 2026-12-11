@@ -134,6 +134,11 @@ describe("fork: header beside the track", () => {
 });
 
 describe("fork: style keys", () => {
+	it("prompt text is medium (500) by default (fork default)", async () => {
+		const { root } = await mount(slider());
+		expect(getComputedStyle(root.querySelector(".text")!).fontWeight).toBe("500");
+	});
+
 	it("track_opacity and font_weight", async () => {
 		const { root } = await mount(slider({ style: { track_opacity: 1, font_weight: 600 } }));
 		expect(getComputedStyle(root.querySelector(".track")!, "::before").opacity).toBe("1");
@@ -155,6 +160,12 @@ describe("fork: row_gap", () => {
 			s.shadowRoot!.querySelector(".slider")!.getBoundingClientRect(),
 		);
 	}
+
+	it("defaults to 16px between sliders (fork default)", async () => {
+		const [a, b, c] = await card();
+		expect(Math.round(b.top - a.bottom)).toBe(16);
+		expect(Math.round(c.top - b.bottom)).toBe(16);
+	});
 
 	it("separates sliders by row_gap, with nothing outside the first and last", async () => {
 		const [a, b] = await card({ row_gap: 24 });
