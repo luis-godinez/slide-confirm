@@ -234,6 +234,8 @@ from a theme. Bare numbers on size keys mean pixels.
 | `fill_opacity`         | `--slide-confirm-fill-opacity`         | `0.54`                                |
 | `pending_color`        | `--slide-confirm-pending-color`        | confirmed colour, a shade deeper      |
 | `failed_color`         | `--slide-confirm-failed-color`         | `--error-color`                       |
+| `icon_color`           | `--slide-confirm-icon-color`           | the slider's text colour              |
+| `fill_color`           | `--slide-confirm-fill-color`           | `confirmed_color`                     |
 
 ```yaml
 type: custom:slide-confirm-card

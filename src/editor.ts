@@ -73,6 +73,8 @@ const STYLE_SCHEMA: HaFormSchema[] = [
 			{ name: "confirmed_text_color", selector: { text: {} } },
 			{ name: "pending_color", selector: { text: {} } },
 			{ name: "failed_color", selector: { text: {} } },
+			{ name: "icon_color", selector: { text: {} } },
+			{ name: "fill_color", selector: { text: {} } },
 		],
 	},
 	{ name: "fill_opacity", selector: { number: { min: 0, max: 1, step: 0.05, mode: "slider" } } },
@@ -221,6 +223,8 @@ const LABELS: Record<string, string> = {
 	confirm_timeout: "Give up after",
 	pending_color: "Waiting color",
 	failed_color: "Failed color",
+	icon_color: "Handle icon color",
+	fill_color: "Fill color",
 };
 
 const HELPERS: Record<string, string> = {

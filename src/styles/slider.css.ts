@@ -52,6 +52,7 @@ export const sliderStyles = css`
 		--_fill-opacity: var(--slide-confirm-fill-opacity, 0.54);
 		--_pending-color: var(--slide-confirm-pending-color, var(--_confirmed-color));
 		--_failed-color: var(--slide-confirm-failed-color, var(--error-color, #db4437));
+		--_fill-color: var(--slide-confirm-fill-color, var(--_confirmed-color));
 
 		color: var(--_text-color);
 		margin: 8px 0;
@@ -117,7 +118,7 @@ export const sliderStyles = css`
 		left: 0;
 		width: var(--_fill, 0px);
 		border-radius: var(--_radius);
-		background-color: var(--_confirmed-color);
+		background-color: var(--_fill-color);
 		opacity: var(--_fill-opacity);
 		transition: width 300ms;
 	}
@@ -161,6 +162,9 @@ export const sliderStyles = css`
 		align-items: center;
 		justify-content: center;
 		--mdc-icon-size: calc(var(--_handle-size) * 0.5);
+		/* Unset, the icon inherits the slider's text colour, as before. The confirmed, waiting
+		   and failed looks set their own colour over it. */
+		color: var(--slide-confirm-icon-color, inherit);
 		cursor: grab;
 		touch-action: none;
 		-webkit-tap-highlight-color: transparent;

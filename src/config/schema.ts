@@ -45,6 +45,10 @@ export interface StyleConfig {
 	pending_color?: string;
 	/** Handle colour when the entity did not reach a new state. Default: `--error-color`. */
 	failed_color?: string;
+	/** Handle icon colour before confirming. Default: the slider's text colour. */
+	icon_color?: string;
+	/** Colour of the fill that follows the handle. Default: `confirmed_color`. */
+	fill_color?: string;
 }
 
 export const STYLE_KEYS: readonly (keyof StyleConfig)[] = [
@@ -61,6 +65,8 @@ export const STYLE_KEYS: readonly (keyof StyleConfig)[] = [
 	"fill_opacity",
 	"pending_color",
 	"failed_color",
+	"icon_color",
+	"fill_color",
 ];
 
 /** Service-call target, as Home Assistant accepts it. */
