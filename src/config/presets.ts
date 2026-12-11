@@ -9,13 +9,55 @@ import type { SliderConfigInput, SliderPreset, SliderStateInput, StyleConfig } f
  * presented as locked.
  */
 
-/** Resting look: off-side grey, on-side blue, white icon. */
-const OFF_STYLE: StyleConfig = { handle_color: "gray", fill_color: "gray", icon_color: "white" };
-const ON_STYLE: StyleConfig = {
-	handle_color: "dodgerblue",
-	fill_color: "dodgerblue",
-	icon_color: "white",
-};
+/**
+ * Colours follow Home Assistant's own state palette (the one tile and entity cards use),
+ * so a theme that restyles lock or cover states restyles the slider too. The handle shows
+ * the current state; the trail, the confirmed flash and the waiting glow use the
+ * in-progress colour (HA's locking/unlocking, opening/closing); the next state's colour
+ * arrives with the state. Icons are dark: white on HA's green, grey or orange is under 3:1.
+ */
+/** Trail strength (fill_opacity): 0.6 keeps the prompt and "Unlocking…" >= 4.5:1 on dark dashboards. */
+const TRAIL = 0.6;
+const ha = (name: string, fallback: string) => `var(--${name}, ${fallback})`;
+const DARK = "#1c1c1c";
+const LIGHT = "#ffffff";
+/** `rest` is the state's own colour; `moving` the in-progress one. Icons take whichever of
+ *  dark or white reads on each (measured, light and dark dashboards, flat and liquid). */
+const look = (rest: [string, string], moving: [string, string], trail: number): StyleConfig => ({
+	handle_color: rest[0],
+	icon_color: rest[1],
+	fill_color: moving[0],
+	confirmed_color: moving[0],
+	pending_color: moving[0],
+	confirmed_text_color: moving[1],
+	// HA's state colours are bright mid-tones: a lighter trail keeps the prompt and
+	// "Unlocking…" readable over it on dark dashboards.
+	fill_opacity: trail,
+});
+const LOCK_MOVING: [string, string] = [
+	ha("state-lock-pending-color", "var(--orange-color, #ff9800)"),
+	DARK,
+];
+const LOCKED = look(
+	[ha("state-lock-locked-color", "var(--green-color, #4caf50)"), DARK],
+	LOCK_MOVING,
+	TRAIL,
+);
+const UNLOCKED = look(
+	[ha("state-lock-unlocked-color", "var(--red-color, #f44336)"), LIGHT],
+	LOCK_MOVING,
+	TRAIL,
+);
+const COVER_MOVING: [string, string] = [
+	ha("state-cover-active-color", "var(--purple-color, #926bc7)"),
+	LIGHT,
+];
+const CLOSED = look(
+	[ha("state-inactive-color", "var(--grey-color, #9e9e9e)"), DARK],
+	COVER_MOVING,
+	TRAIL,
+);
+const OPEN = look(COVER_MOVING, COVER_MOVING, TRAIL);
 
 interface PresetDefinition {
 	/** Slider-level defaults, applied only where the user left the key unset. */
@@ -44,7 +86,7 @@ export const PRESET_DEFINITIONS: Readonly<Record<SliderPreset, PresetDefinition>
 				text_pending: "Unlocking…",
 				icon_unconfirmed: "mdi:lock",
 				icon_pending: "mdi:lock-clock",
-				style: OFF_STYLE,
+				style: LOCKED,
 				confirm_action: action("lock.unlock", entity),
 			},
 			unlocked: {
@@ -53,7 +95,7 @@ export const PRESET_DEFINITIONS: Readonly<Record<SliderPreset, PresetDefinition>
 				text_pending: "Locking…",
 				icon_unconfirmed: "mdi:lock-open-variant",
 				icon_pending: "mdi:lock-clock",
-				style: ON_STYLE,
+				style: UNLOCKED,
 				confirm_action: action("lock.lock", entity),
 			},
 		}),
@@ -69,7 +111,7 @@ export const PRESET_DEFINITIONS: Readonly<Record<SliderPreset, PresetDefinition>
 				text_pending: "Opening…",
 				icon_unconfirmed: "mdi:garage",
 				icon_pending: "mdi:timer-sand",
-				style: OFF_STYLE,
+				style: CLOSED,
 				confirm_action: action("cover.open_cover", entity),
 			},
 			open: {
@@ -78,7 +120,7 @@ export const PRESET_DEFINITIONS: Readonly<Record<SliderPreset, PresetDefinition>
 				text_pending: "Closing…",
 				icon_unconfirmed: "mdi:garage-open",
 				icon_pending: "mdi:timer-sand",
-				style: ON_STYLE,
+				style: OPEN,
 				confirm_action: action("cover.close_cover", entity),
 			},
 		}),
