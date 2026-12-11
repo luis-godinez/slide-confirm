@@ -15,6 +15,37 @@ export const forkStyles = css`
 		font-weight: var(--slide-confirm-font-weight, 500);
 	}
 
+	/* ---- the handle takes on the in-progress colour as it is slid ----
+	   At rest the handle shows the state's colour; slid all the way it shows the waiting
+	   colour it is about to hold, so releasing at the end is no jump. In between it blends
+	   by progress (--_p), in OKLCH so green to orange passes through yellow, not olive. The icon swaps to the waiting icon colour halfway (--_half is 0
+	   or 1), never blending into a grey that reads on neither. Released early, the handle
+	   eases back to the state's colour as it glides home. */
+	@supports (color: color-mix(in srgb, red, blue)) {
+		.slider.dragging:not([class*="theme-"]) .handle {
+			--_half: clamp(0, (var(--_p, 0) - 0.5) * 1000, 1);
+			color: color-mix(
+				in srgb,
+				var(--_confirmed-text-color) calc(var(--_half) * 100%),
+				var(--slide-confirm-icon-color, currentColor)
+			);
+		}
+		.slider.dragging:not([class*="theme-"]):not(.liquid) .handle {
+			background-color: color-mix(
+				in oklch,
+				var(--_pending-color) calc(var(--_p, 0) * 100%),
+				var(--_handle-color)
+			);
+		}
+		.liquid.dragging .handle {
+			--_tint: color-mix(
+				in oklch,
+				var(--_pending-color) calc(var(--_p, 0) * 100%),
+				var(--_handle-color)
+			);
+		}
+	}
+
 	/* ---- failure icon ----
 	   The failed handle is the error red whatever the state colours are, so its icon is
 	   white (as Home Assistant pairs it), not the confirmed text colour, which a preset may

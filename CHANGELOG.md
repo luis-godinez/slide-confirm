@@ -4,6 +4,15 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [2.3.0-fork.3] – 2026-12-11
+
+### Changed
+
+- While you slide, the handle blends from the state's colour to the waiting colour it is
+  about to hold (green to orange for a lock, grey to purple for a garage door), so letting go
+  at the end is no colour jump. Its icon swaps between dark and white halfway. Released early,
+  it eases back. Classic look and `theme: liquid`; the built-in themes keep their own looks.
+
 ## [2.3.0-fork.2] – 2026-12-11
 
 ### Changed
