@@ -25,7 +25,8 @@ const EST = {
 	cardHeader: 60,
 	sliderTrack: 50,
 	sliderHeader: 28,
-	sliderGap: 8,
+	/** Fork default row_gap (upstream 8). */
+	sliderGap: 16,
 	gridRow: 56,
 	gridGap: 8,
 	cardSizeUnit: 50,
