@@ -8,6 +8,9 @@ import {
 	type CardConfig,
 	type CardConfigInput,
 	DEFAULTS,
+	type CardLayout,
+	FILL_STYLES,
+	HEADER_POSITIONS,
 	SLIDE_DIRECTIONS,
 	type SliderTheme,
 	THEMES,
@@ -65,6 +68,9 @@ const KNOWN_SLIDER_KEYS: ReadonlySet<string> = new Set([
 	"reset_delay",
 	"confirm_timeout",
 	"haptic",
+	"fill_style",
+	"header_position",
+	"header_width",
 	"show_header",
 	"theme",
 	"disabled_states",
@@ -103,10 +109,11 @@ export function normalizeConfig(raw: unknown): NormalizeResult {
 
 	const cardDirection = normalizeDirection(input.direction, "`direction`") ?? DEFAULTS.direction;
 	const cardTheme = normalizeOneOf(input.theme, THEMES, "`theme`");
+	const cardLayout = normalizeLayout(input, "Card");
 	const cardStyle = normalizeStyle(input.style, "`style`", warnings);
 
 	const sliders = input.sliders.map((slider, index) => {
-		const result = normalizeSlider(slider, index, cardDirection, cardTheme);
+		const result = normalizeSlider(slider, index, cardDirection, cardTheme, cardLayout);
 		warnings.push(...result.warnings);
 		legacy ||= result.legacy;
 		return result.config;
@@ -120,6 +127,7 @@ export function normalizeConfig(raw: unknown): NormalizeResult {
 	const header = optionalString(input.header, "`header`");
 	if (header !== undefined) config.header = header;
 	if (cardTheme !== undefined) config.theme = cardTheme;
+	Object.assign(config, cardLayout);
 	if (cardStyle) config.style = cardStyle;
 
 	return { config, warnings, legacy };
@@ -180,6 +188,7 @@ function normalizeSlider(
 	index: number,
 	cardDirection: SlideDirection,
 	cardTheme?: SliderTheme,
+	cardLayout: CardLayout = {},
 ): SliderResult {
 	const where = `Slider ${index + 1}`;
 	if (!isObject(raw)) throw new ConfigError(`${where} must be an object`);
@@ -234,6 +243,13 @@ function normalizeSlider(
 		confirm_action: action?.config ?? { action: "none" },
 	};
 
+	const layout = normalizeLayout(input, where);
+	const fillStyle = layout.fill_style ?? cardLayout.fill_style;
+	const headerPosition = layout.header_position ?? cardLayout.header_position;
+	const headerWidth = layout.header_width ?? cardLayout.header_width;
+	if (fillStyle !== undefined) config.fill_style = fillStyle;
+	if (headerPosition !== undefined) config.header_position = headerPosition;
+	if (headerWidth !== undefined) config.header_width = headerWidth;
 	const theme = normalizeOneOf(input.theme, THEMES, `${where}.theme`) ?? cardTheme;
 	if (theme !== undefined) config.theme = theme;
 	if (normalizeBoolean(input.show_header, `${where}.show_header`) === false) {
@@ -241,6 +257,9 @@ function normalizeSlider(
 	}
 	const style = normalizeStyle(input.style, `${where}.style`, warnings);
 	if (style) config.style = style;
+	if (style?.row_gap !== undefined) {
+		warnings.push(`${where}.style: \`row_gap\` only applies in the card's own \`style\``);
+	}
 
 	// Waiting / failure texts: kept only when set, so configs that don't use them are unchanged.
 	for (const key of PHASE_KEYS) {
@@ -367,6 +386,27 @@ function normalizeStates(
 		if (style) states[state].style = style;
 	}
 	return { states, warnings };
+}
+
+/** Fork: fill and header layout options, valid on the card (as defaults) and on sliders. */
+function normalizeLayout(input: Record<string, unknown>, where: string): CardLayout {
+	const layout: CardLayout = {};
+	const fill = normalizeOneOf(input.fill_style, FILL_STYLES, `${where}.fill_style`);
+	const position = normalizeOneOf(
+		input.header_position,
+		HEADER_POSITIONS,
+		`${where}.header_position`,
+	);
+	const width = input.header_width;
+	if (fill !== undefined) layout.fill_style = fill;
+	if (position !== undefined) layout.header_position = position;
+	if (width !== undefined && width !== null && width !== "") {
+		if (typeof width === "number" && Number.isFinite(width) && width >= 0)
+			layout.header_width = `${width}px`;
+		else if (typeof width === "string") layout.header_width = width.trim();
+		else throw new ConfigError(`${where}.header_width must be a CSS length or a number of pixels`);
+	}
+	return layout;
 }
 
 /** Waiting / failure texts and icons (no v1 spelling, kept only when set). */

@@ -28,6 +28,21 @@ export const THEMES = [
 
 export type SliderTheme = (typeof THEMES)[number];
 
+/** Fork: how the fill behind the handle is drawn. */
+export type FillStyle = "solid" | "gradient";
+export const FILL_STYLES: readonly FillStyle[] = ["solid", "gradient"];
+
+/** Fork: where the icon / name / label sit relative to the track (logical, rtl-safe). */
+export type HeaderPosition = "top" | "start" | "end";
+export const HEADER_POSITIONS: readonly HeaderPosition[] = ["top", "start", "end"];
+
+/** Fork: card-level layout defaults that sliders inherit. */
+export interface CardLayout {
+	fill_style?: FillStyle;
+	header_position?: HeaderPosition;
+	header_width?: string;
+}
+
 /** Keys of the `style:` block. Each maps 1:1 to a `--slide-confirm-*` custom property. */
 export interface StyleConfig {
 	track_color?: string;
@@ -49,6 +64,14 @@ export interface StyleConfig {
 	icon_color?: string;
 	/** Colour of the fill that follows the handle. Default: `confirmed_color`. */
 	fill_color?: string;
+	/** Fork: with `fill_style: gradient`, the colour at the resting edge. Default transparent. */
+	fill_start_color?: string;
+	/** Fork: opacity of the track colour. Default 0.38. */
+	track_opacity?: string | number;
+	/** Fork: weight of the track text (the classic look; themes set their own). */
+	font_weight?: string | number;
+	/** Fork, card only: space between stacked sliders. */
+	row_gap?: string | number;
 }
 
 export const STYLE_KEYS: readonly (keyof StyleConfig)[] = [
@@ -67,6 +90,10 @@ export const STYLE_KEYS: readonly (keyof StyleConfig)[] = [
 	"failed_color",
 	"icon_color",
 	"fill_color",
+	"fill_start_color",
+	"track_opacity",
+	"font_weight",
+	"row_gap",
 ];
 
 /** Service-call target, as Home Assistant accepts it. */
@@ -177,6 +204,12 @@ export interface SliderConfig {
 	 */
 	confirm_timeout?: number;
 	haptic: boolean;
+	/** Fork: solid (default) or a gradient trail. */
+	fill_style?: FillStyle;
+	/** Fork: header above (default) or beside the track. */
+	header_position?: HeaderPosition;
+	/** Fork: CSS width of the header column when beside the track. */
+	header_width?: string;
 	/** `false` hides the icon / name / label row above the track. Absent means shown. */
 	show_header?: false;
 	/** Built-in look; absent means the classic look. */
@@ -198,6 +231,9 @@ export interface CardConfig {
 	direction: SlideDirection;
 	theme?: SliderTheme;
 	style?: StyleConfig;
+	fill_style?: FillStyle;
+	header_position?: HeaderPosition;
+	header_width?: string;
 	sliders: SliderConfig[];
 }
 
@@ -219,6 +255,9 @@ export interface SliderConfigInput {
 	reset_delay?: number;
 	confirm_timeout?: number;
 	haptic?: boolean;
+	fill_style?: FillStyle;
+	header_position?: HeaderPosition;
+	header_width?: string | number;
 	show_header?: boolean;
 	theme?: SliderTheme;
 	disabled_states?: string[];
@@ -268,6 +307,9 @@ export interface CardConfigInput {
 	direction?: SlideDirection;
 	theme?: SliderTheme;
 	style?: StyleConfig;
+	fill_style?: FillStyle;
+	header_position?: HeaderPosition;
+	header_width?: string | number;
 	sliders?: SliderConfigInput[];
 	[extra: string]: unknown;
 }

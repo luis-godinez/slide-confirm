@@ -15,11 +15,15 @@ export const cardStyles = css`
 		box-sizing: border-box;
 	}
 
-	slide-confirm-slider:first-child::part(slider) {
-		margin-top: 0;
+	/* Fork: sliders sit in a column separated by a real gap (style: row_gap), so the space
+	   is only ever between tracks, never above the first or below the last. */
+	.card-content {
+		display: flex;
+		flex-direction: column;
+		gap: var(--slide-confirm-row-gap, 8px);
 	}
 
-	slide-confirm-slider:last-child::part(slider) {
-		margin-bottom: 0;
+	slide-confirm-slider::part(slider) {
+		margin: 0;
 	}
 `;
