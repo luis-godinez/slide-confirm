@@ -15,8 +15,8 @@ while you are out. A slide across the full width of your phone is hard to do by 
 
 This is a fork of [itsbrianburton/slide-confirm](https://github.com/itsbrianburton/slide-confirm).
 The general fixes and features are proposed upstream; the options below are fork-only. Install
-it in HACS as a custom repository and enable **Show beta versions** for it (fork releases are
-tagged `x.y.z-fork.n`).
+it in HACS as a custom repository (type **Dashboard**). Fork releases are tagged
+`x.y.z-fork.n` and published as regular releases.
 
 | Option                                          | Where                   | What                                                                                                                                                                                                                          |
 | ----------------------------------------------- | ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
