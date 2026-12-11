@@ -15,6 +15,8 @@ All notable changes to this project are documented here. The format follows
   `failed_color` where the user left the handle, then glides home. All four texts and icons
   can be set per `states` entry. New `style` keys: `pending_color`, `failed_color`. Also in
   the visual editor.
+- README recipes: a lock and a garage door, each one slider that works both ways, with
+  waiting and failure texts.
 
 ### Changed
 

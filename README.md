@@ -322,10 +322,98 @@ sliders:
         entity_id: lock.front_door
 ```
 
-### Garage door with one slider
+### Lock: one slider that unlocks and locks
 
-See [`states`](#states). If you prefer one slider per direction, use two sliders with opposite
-`direction`:
+The handle rests on the left while locked (slide right to unlock) and on the right while
+unlocked (slide left to lock). It waits for the lock and says so, and shows a failure if the
+lock doesn't answer. Replace `lock.front_door` in the three places it appears.
+
+```yaml
+type: custom:slide-confirm-card
+sliders:
+  - entity: lock.front_door
+    reset_delay: 0
+    confirm_timeout: 20000
+    text_failed: The lock didn't respond
+    icon_unconfirmed: mdi:lock-alert # shown while jammed, unavailable, …
+    haptic: true
+    states:
+      locked:
+        text_unconfirmed: Slide to unlock
+        text_pending: Unlocking…
+        icon_pending: mdi:lock-clock
+        icon_unconfirmed: mdi:lock
+        confirm_action:
+          action: perform-action
+          perform_action: lock.unlock
+          target: { entity_id: lock.front_door }
+      unlocked:
+        direction: rtl
+        text_unconfirmed: Slide to lock
+        text_pending: Locking…
+        icon_pending: mdi:lock-clock
+        icon_unconfirmed: mdi:lock-open-variant
+        style:
+          track_color: var(--warning-color)
+        confirm_action:
+          action: perform-action
+          perform_action: lock.lock
+          target: { entity_id: lock.front_door }
+```
+
+Why it's written this way:
+
+- **Only `locked` and `unlocked` are listed.** `locking`, `unlocking`, `jammed`, `open`,
+  `unavailable` and `unknown` disable the slider and show Home Assistant's own state text, so
+  an offline lock never looks locked and can't be slid. The slider's own `icon_unconfirmed`
+  is what shows in those states, so it's a warning icon rather than a chevron.
+- **Each state has its own explicit service** (`lock.unlock` / `lock.lock`, never a toggle), so
+  a stale state can only ever repeat the command the lock is already in.
+- **The waiting icon** (`icon_pending`) replaces the default checkmark, which would read as
+  "done" while the lock is still working.
+- **Locks that need a code:** add `data: { code: "1234" }` to each `confirm_action`.
+
+### Garage door: one slider that opens and closes
+
+Same pattern for a cover. `opening` and `closing` aren't listed, so the slider waits while the
+door moves and is disabled if you come back mid-travel. Garage doors are slow, so the timeout
+is longer.
+
+```yaml
+type: custom:slide-confirm-card
+sliders:
+  - entity: cover.garage_door
+    reset_delay: 0
+    confirm_timeout: 60000
+    text_failed: The door didn't move
+    icon_unconfirmed: mdi:garage-alert # shown while opening, closing, unavailable, …
+    states:
+      closed:
+        text_unconfirmed: Slide to open
+        text_pending: Opening…
+        icon_pending: mdi:timer-sand
+        icon_unconfirmed: mdi:garage
+        confirm_action:
+          action: perform-action
+          perform_action: cover.open_cover
+          target: { entity_id: cover.garage_door }
+      open:
+        direction: rtl
+        text_unconfirmed: Slide to close
+        text_pending: Closing…
+        icon_pending: mdi:timer-sand
+        icon_unconfirmed: mdi:garage-open
+        style:
+          track_color: var(--warning-color)
+        confirm_action:
+          action: perform-action
+          perform_action: cover.close_cover
+          target: { entity_id: cover.garage_door }
+```
+
+### Garage door with two sliders
+
+If you prefer one slider per direction, use two sliders with opposite `direction`:
 
 ```yaml
 type: custom:slide-confirm-card
