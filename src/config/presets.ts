@@ -18,14 +18,15 @@ import type { SliderConfigInput, SliderPreset, SliderStateInput, StyleConfig } f
  */
 /** Trail strength (fill_opacity): 0.6 keeps the prompt and "Unlocking…" >= 4.5:1 on dark dashboards. */
 const TRAIL = 0.6;
-/** A Home Assistant state colour, a shade deeper on dark dashboards (--_sc-depth, set in
- *  fork.css.ts) so the theme's white icon reads on it as the black one does on light. */
+/** A Home Assistant state colour, a shade deeper on light dashboards (--_sc-depth, set in
+ *  fork.css.ts) so the white icon there reads on it; under liquid glass on a dark
+ *  dashboard, a shade lighter (--_sc-toward), offsetting the lens, for the black icon. */
 const ha = (name: string, fallback: string) =>
-	`color-mix(in srgb, var(--${name}, ${fallback}) var(--_sc-depth, 100%), black)`;
-/** The handle icon follows the dashboard theme, like Home Assistant's own controls: the
- *  theme's text colour (black on light, white on dark) in every state and phase, so it
+	`color-mix(in srgb, var(--${name}, ${fallback}) var(--_sc-depth, 100%), var(--_sc-toward, black))`;
+/** The handle icon contrasts with the dashboard: white on a light dashboard, black on a
+ *  dark one (--_sc-icon, set in fork.css.ts), the same in every state and phase, so it
  *  never changes colour while sliding or waiting. */
-const ICON = "var(--_text-color)";
+const ICON = "var(--_sc-icon)";
 /** `rest` is the state's own colour, or none for the theme's plain handle; `moving` the
  *  in-progress one (trail, confirmed flash, waiting glow). */
 const look = (rest: string | undefined, moving: string, trail: number): StyleConfig => ({
@@ -35,10 +36,12 @@ const look = (rest: string | undefined, moving: string, trail: number): StyleCon
 	fill_color: moving,
 	confirmed_color: moving,
 	pending_color: moving,
+	failed_color: FAILED,
 	// HA's state colours are bright mid-tones: a lighter trail keeps the prompt and
 	// "Unlocking…" readable over it on dark dashboards.
 	fill_opacity: trail,
 });
+const FAILED = ha("error-color", "#db4437");
 const LOCK_MOVING = ha("state-lock-pending-color", "var(--orange-color, #ff9800)");
 const LOCKED = look(
 	ha("state-lock-locked-color", "var(--green-color, #4caf50)"),
@@ -51,8 +54,9 @@ const UNLOCKED = look(
 	TRAIL,
 );
 const COVER_MOVING = ha("state-cover-active-color", "var(--purple-color, #926bc7)");
-// A closed door is the quiet resting state: the theme's own handle, untinted.
-const CLOSED = look(undefined, COVER_MOVING, TRAIL);
+// A closed door is the quiet resting state: Home Assistant's inactive grey, which carries
+// the white (light) or black (dark) icon where the theme's plain handle could not.
+const CLOSED = look(ha("state-inactive-color", "var(--grey-color, #9e9e9e)"), COVER_MOVING, TRAIL);
 const OPEN = look(COVER_MOVING, COVER_MOVING, TRAIL);
 
 interface PresetDefinition {
