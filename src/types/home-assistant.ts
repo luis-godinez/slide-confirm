@@ -10,6 +10,8 @@ export interface HomeAssistant {
 	states: HassEntities;
 	connection?: Connection;
 	language?: string;
+	/** The active theme; `darkMode` is true on a dark dashboard. */
+	themes?: { darkMode?: boolean };
 	callService(
 		domain: string,
 		service: string,

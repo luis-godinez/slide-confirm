@@ -475,6 +475,7 @@ export class SlideConfirmSlider extends LitElement {
 					waits: !!c.entity && c.reset_delay === 0,
 					// Fork classes (styles in fork.css.ts).
 					"fill-gradient": c.fill_style === "gradient",
+					dark: this.hass?.themes?.darkMode === true,
 					"header-start": hasHeader && c.header_position === "start",
 					"header-end": hasHeader && c.header_position === "end",
 					// The handle is held or off its rest position.
