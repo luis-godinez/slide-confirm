@@ -4,6 +4,20 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [2.3.0-fork.6] – 2026-12-11
+
+### Changed
+
+- Preset icons contrast with the dashboard: white on a light dashboard, black on a dark
+  one (fork.5 had it the other way round), the same in every state and phase.
+- Light dashboards render the preset's state colours a shade deeper so white reads; under
+  liquid glass on a dark dashboard they render a shade lighter, offsetting the lens, so
+  black reads. The failure red gets the same treatment.
+- `preset: cover`: a closed door is Home Assistant's inactive grey again; the theme's plain
+  handle can't carry a fixed white or black icon in both modes.
+- Measured: every icon >= 3.5:1 at every point of the slide, classic and liquid, light and
+  dark.
+
 ## [2.3.0-fork.5] – 2026-12-11
 
 ### Changed

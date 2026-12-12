@@ -75,13 +75,13 @@ describe("fork: presets", () => {
 			handle_color: expect.stringContaining("--state-lock-locked-color"),
 			pending_color: expect.stringContaining("--state-lock-pending-color"),
 			fill_color: expect.stringContaining("--state-lock-pending-color"),
-			icon_color: "var(--_text-color)",
-			confirmed_text_color: "var(--_text-color)",
+			icon_color: "var(--_sc-icon)",
+			confirmed_text_color: "var(--_sc-icon)",
 		});
 		expect(l.states!.unlocked.style!.handle_color).toContain("--state-lock-unlocked-color");
 		expect(l.states!.unlocked.style!.handle_color).toContain("#f44336");
-		expect(c.states!.closed.style).not.toHaveProperty("handle_color");
-		expect(c.states!.closed.style!.icon_color).toBe("var(--_text-color)");
+		expect(c.states!.closed.style!.handle_color).toContain("--state-inactive-color");
+		expect(c.states!.closed.style!.icon_color).toBe("var(--_sc-icon)");
 		expect(c.states!.open.style!.handle_color).toContain("--state-cover-active-color");
 	});
 
