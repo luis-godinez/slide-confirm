@@ -21,11 +21,15 @@ const TRAIL = 0.6;
 const ha = (name: string, fallback: string) => `var(--${name}, ${fallback})`;
 const DARK = "#1c1c1c";
 const LIGHT = "#ffffff";
-/** `rest` is the state's own colour; `moving` the in-progress one. Icons take whichever of
- *  dark or white reads on each (measured, light and dark dashboards, flat and liquid). */
-const look = (rest: [string, string], moving: [string, string], trail: number): StyleConfig => ({
-	handle_color: rest[0],
-	icon_color: rest[1],
+/** `rest` is the state's own colour, or none for the theme's plain handle; `moving` the
+ *  in-progress one. Icons take whichever of dark or white reads on each (measured, light
+ *  and dark dashboards, flat and liquid). */
+const look = (
+	rest: [string, string] | undefined,
+	moving: [string, string],
+	trail: number,
+): StyleConfig => ({
+	...(rest ? { handle_color: rest[0], icon_color: rest[1] } : {}),
 	fill_color: moving[0],
 	confirmed_color: moving[0],
 	pending_color: moving[0],
@@ -52,11 +56,8 @@ const COVER_MOVING: [string, string] = [
 	ha("state-cover-active-color", "var(--purple-color, #926bc7)"),
 	LIGHT,
 ];
-const CLOSED = look(
-	[ha("state-inactive-color", "var(--grey-color, #9e9e9e)"), DARK],
-	COVER_MOVING,
-	TRAIL,
-);
+// A closed door is the quiet resting state: the theme's own handle, untinted.
+const CLOSED = look(undefined, COVER_MOVING, TRAIL);
 const OPEN = look(COVER_MOVING, COVER_MOVING, TRAIL);
 
 interface PresetDefinition {

@@ -79,7 +79,8 @@ describe("fork: presets", () => {
 		});
 		expect(l.states!.unlocked.style!.handle_color).toContain("--state-lock-unlocked-color");
 		expect(l.states!.unlocked.style!.handle_color).toContain("#f44336");
-		expect(c.states!.closed.style!.handle_color).toContain("--state-inactive-color");
+		expect(c.states!.closed.style).not.toHaveProperty("handle_color");
+		expect(c.states!.closed.style).not.toHaveProperty("icon_color");
 		expect(c.states!.open.style!.handle_color).toContain("--state-cover-active-color");
 	});
 

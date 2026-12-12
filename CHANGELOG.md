@@ -4,6 +4,16 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [2.3.0-fork.4] – 2026-12-11
+
+### Changed
+
+- `preset: cover`: a closed door shows the theme's plain handle (no tint) instead of grey.
+- While you slide, the handle's icon is dark or white by the colour actually under it, so it
+  stays at least 3:1 at every point of the blend, for any pair of colours (measured at 12
+  points of the slide, classic and liquid, light and dark). fork.3 swapped it at the halfway
+  mark, which fell to 2.8:1 in places. Browsers without CSS relative colours keep the swap.
+
 ## [2.3.0-fork.3] – 2026-12-11
 
 ### Changed
