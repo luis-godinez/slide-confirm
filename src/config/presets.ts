@@ -18,44 +18,39 @@ import type { SliderConfigInput, SliderPreset, SliderStateInput, StyleConfig } f
  */
 /** Trail strength (fill_opacity): 0.6 keeps the prompt and "Unlocking…" >= 4.5:1 on dark dashboards. */
 const TRAIL = 0.6;
-const ha = (name: string, fallback: string) => `var(--${name}, ${fallback})`;
-const DARK = "#1c1c1c";
-const LIGHT = "#ffffff";
+/** A Home Assistant state colour, a shade deeper on dark dashboards (--_sc-depth, set in
+ *  fork.css.ts) so the theme's white icon reads on it as the black one does on light. */
+const ha = (name: string, fallback: string) =>
+	`color-mix(in srgb, var(--${name}, ${fallback}) var(--_sc-depth, 100%), black)`;
+/** The handle icon follows the dashboard theme, like Home Assistant's own controls: the
+ *  theme's text colour (black on light, white on dark) in every state and phase, so it
+ *  never changes colour while sliding or waiting. */
+const ICON = "var(--_text-color)";
 /** `rest` is the state's own colour, or none for the theme's plain handle; `moving` the
- *  in-progress one. Icons take whichever of dark or white reads on each (measured, light
- *  and dark dashboards, flat and liquid). */
-const look = (
-	rest: [string, string] | undefined,
-	moving: [string, string],
-	trail: number,
-): StyleConfig => ({
-	...(rest ? { handle_color: rest[0], icon_color: rest[1] } : {}),
-	fill_color: moving[0],
-	confirmed_color: moving[0],
-	pending_color: moving[0],
-	confirmed_text_color: moving[1],
+ *  in-progress one (trail, confirmed flash, waiting glow). */
+const look = (rest: string | undefined, moving: string, trail: number): StyleConfig => ({
+	...(rest ? { handle_color: rest } : {}),
+	icon_color: ICON,
+	confirmed_text_color: ICON,
+	fill_color: moving,
+	confirmed_color: moving,
+	pending_color: moving,
 	// HA's state colours are bright mid-tones: a lighter trail keeps the prompt and
 	// "Unlocking…" readable over it on dark dashboards.
 	fill_opacity: trail,
 });
-const LOCK_MOVING: [string, string] = [
-	ha("state-lock-pending-color", "var(--orange-color, #ff9800)"),
-	DARK,
-];
+const LOCK_MOVING = ha("state-lock-pending-color", "var(--orange-color, #ff9800)");
 const LOCKED = look(
-	[ha("state-lock-locked-color", "var(--green-color, #4caf50)"), DARK],
+	ha("state-lock-locked-color", "var(--green-color, #4caf50)"),
 	LOCK_MOVING,
 	TRAIL,
 );
 const UNLOCKED = look(
-	[ha("state-lock-unlocked-color", "var(--red-color, #f44336)"), LIGHT],
+	ha("state-lock-unlocked-color", "var(--red-color, #f44336)"),
 	LOCK_MOVING,
 	TRAIL,
 );
-const COVER_MOVING: [string, string] = [
-	ha("state-cover-active-color", "var(--purple-color, #926bc7)"),
-	LIGHT,
-];
+const COVER_MOVING = ha("state-cover-active-color", "var(--purple-color, #926bc7)");
 // A closed door is the quiet resting state: the theme's own handle, untinted.
 const CLOSED = look(undefined, COVER_MOVING, TRAIL);
 const OPEN = look(COVER_MOVING, COVER_MOVING, TRAIL);

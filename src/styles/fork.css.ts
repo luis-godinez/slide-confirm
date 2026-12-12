@@ -15,59 +15,38 @@ export const forkStyles = css`
 		font-weight: var(--slide-confirm-font-weight, 500);
 	}
 
+	/* ---- dark dashboards ----
+	   Preset colours (Home Assistant's bright state colours) are mixed toward black by
+	   --_sc-depth on a dark dashboard, so the white icon there reads as well as the black
+	   one does on a light dashboard. The liquid lens deepens on its own, so it needs less. */
+	.slider.dark {
+		--_sc-depth: 70%;
+	}
+	.slider.liquid.dark {
+		--_sc-depth: 85%;
+	}
+
 	/* ---- the handle takes on the in-progress colour as it is slid ----
 	   At rest the handle shows the state's colour; slid all the way it shows the waiting
 	   colour it is about to hold, so releasing at the end is no jump. In between it blends
 	   by progress (--_p), in OKLCH so green to orange passes through yellow, not olive.
-	   The icon follows the blend: once the handle has moved off rest (15%), it is dark or
-	   white by the lightness of the colour under it (relative colour syntax), so it reads
-	   at every point of any pair of colours. Without relative colours it swaps to the
-	   waiting icon colour halfway. Released early, the handle eases back home. */
+	   Only the handle's colour changes; the icon keeps its own. Released early, the handle
+	   eases back to the state's colour as it glides home. */
 	@supports (color: color-mix(in srgb, red, blue)) {
-		.slider.dragging:not([class*="theme-"]) .handle {
-			--_bg: color-mix(
+		.slider.dragging:not([class*="theme-"]):not(.liquid) .handle {
+			background-color: color-mix(
 				in oklch,
 				var(--_pending-color) calc(var(--_p, 0) * 100%),
 				var(--_handle-color)
 			);
-			--_half: clamp(0, (var(--_p, 0) - 0.5) * 1000, 1);
-			color: color-mix(
-				in srgb,
-				var(--_confirmed-text-color) calc(var(--_half) * 100%),
-				var(--slide-confirm-icon-color, var(--_text-color))
-			);
-		}
-		.slider.dragging:not([class*="theme-"]):not(.liquid) .handle {
-			background-color: var(--_bg);
 		}
 		.liquid.dragging .handle {
-			--_tint: var(--_bg);
-		}
-	}
-	/* Dark (#1c1c1c) and white tie for contrast at OKLCH lightness ~0.6; the liquid lens
-	   is the tint deepened toward black, so its cut-off on the tint sits higher. */
-	@supports (color: oklch(from red l c h)) {
-		.slider.dragging:not([class*="theme-"]) .handle {
-			--_moved: clamp(0, (var(--_p, 0) - 0.15) * 1000, 1);
-			--_cut: 0.6;
-			--_auto: oklch(from var(--_bg) clamp(0.22, (var(--_cut) - l) * 1000, 1) 0 0);
-			color: color-mix(
-				in srgb,
-				var(--_auto) calc(var(--_moved) * 100%),
-				var(--slide-confirm-icon-color, var(--_text-color))
+			--_tint: color-mix(
+				in oklch,
+				var(--_pending-color) calc(var(--_p, 0) * 100%),
+				var(--_handle-color)
 			);
 		}
-		.slider.liquid.dragging:not([class*="theme-"]) .handle {
-			--_cut: 0.69;
-		}
-	}
-
-	/* ---- failure icon ----
-	   The failed handle is the error red whatever the state colours are, so its icon is
-	   white (as Home Assistant pairs it), not the confirmed text colour, which a preset may
-	   darken for an orange or green waiting handle. */
-	.failed-hold .handle {
-		color: var(--text-primary-color, #fff);
 	}
 
 	/* ---- fill_style: gradient ------------------------------------------------------
