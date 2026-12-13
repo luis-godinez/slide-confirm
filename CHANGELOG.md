@@ -4,7 +4,105 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [2.3.0-fork.8] – 2026-12-13
+
+Built on the upstream proposals #23–#29, with one commit per fork feature.
+
+### Changed
+
+- **`preset:` is replaced by a look that follows the entity.** A slider whose entity is a
+  `lock.*` or `cover.*` and that has no action of its own gets the lock or cover look with
+  no extra option: the domain is the part of the entity ID before the dot, which renaming
+  never changes (Home Assistant's own tile card picks its look the same way). Remove
+  `preset:` from your sliders; a leftover one is reported and ignored.
+- Upstream-safe: a slider with its own `confirm_action` or `states:` is left exactly as
+  written. Without the look, such an action-less slider is an error upstream, so no working
+  config changes. `auto_look: false` turns it off.
+- Cover icons follow the cover's `device_class`: garage, gate, door, blind, curtain, and a
+  shutter for the rest (fork.7 always drew a garage door).
+
+## [2.3.0-fork.7] – 2026-12-12
+
+Rebuilt on the updated upstream proposals (#25 re-tuned, #26 with `icon_color` /
+`fill_color`, the docs PR, and the #22 fix with the classic handle blend).
+
+### Changed
+
+- `preset: lock` waits in Home Assistant's real `--state-lock-unlocking-color` /
+  `--state-lock-locking-color` (the fork used a name HA doesn't define and fell back to
+  orange, so the look is the same unless your theme sets them).
+- `preset: cover`: open and moving use HA's cover "active" colour, which is **blue** by
+  default (the fork's fallback was purple; on a real dashboard HA's blue already applied).
+- The classic handle blend now comes from upstream; the fork keeps the liquid lens version.
+
+## [2.3.0-fork.6] – 2026-12-11
+
+### Changed
+
+- Preset icons contrast with the dashboard: white on a light dashboard, black on a dark
+  one (fork.5 had it the other way round), the same in every state and phase.
+- Light dashboards render the preset's state colours a shade deeper so white reads; under
+  liquid glass on a dark dashboard they render a shade lighter, offsetting the lens, so
+  black reads. The failure red gets the same treatment.
+- `preset: cover`: a closed door is Home Assistant's inactive grey again; the theme's plain
+  handle can't carry a fixed white or black icon in both modes.
+- Measured: every icon >= 3.5:1 at every point of the slide, classic and liquid, light and
+  dark.
+
+## [2.3.0-fork.5] – 2026-12-11
+
+### Changed
+
+- Preset icons follow the dashboard theme, like Home Assistant's own controls: black on a
+  light dashboard, white on a dark one, in every state and phase. They no longer change
+  colour while you slide or wait (replaces fork.3's halfway swap and fork.4's automatic
+  choice).
+- On a dark dashboard the preset's state colours render a shade deeper (Home Assistant
+  reports dark mode to the card), so the white icon reads on them. Every icon and text
+  measures at least 3:1 / 4.5:1, classic and liquid, light and dark.
+
+## [2.3.0-fork.4] – 2026-12-11
+
+### Changed
+
+- `preset: cover`: a closed door shows the theme's plain handle (no tint) instead of grey.
+- While you slide, the handle's icon is dark or white by the colour actually under it, so it
+  stays at least 3:1 at every point of the blend, for any pair of colours (measured at 12
+  points of the slide, classic and liquid, light and dark). fork.3 swapped it at the halfway
+  mark, which fell to 2.8:1 in places. Browsers without CSS relative colours keep the swap.
+
+## [2.3.0-fork.3] – 2026-12-11
+
+### Changed
+
+- While you slide, the handle blends from the state's colour to the waiting colour it is
+  about to hold (green to orange for a lock, grey to purple for a garage door), so letting go
+  at the end is no colour jump. Its icon swaps between dark and white halfway. Released early,
+  it eases back. Classic look and `theme: liquid`; the built-in themes keep their own looks.
+
+## [2.3.0-fork.2] – 2026-12-11
+
+### Changed
+
+- `preset: lock | cover` colours now follow Home Assistant's state palette (the colours the
+  tile and entity cards use, so a theme that restyles them restyles the slider): locked
+  green, unlocked red, closed grey, open purple; the trail and the waiting glow use the
+  in-progress colour (orange for locking/unlocking, purple for opening/closing). They were
+  grey and blue, with the theme's primary colour while waiting. Icons are dark or white per
+  colour, each at least 3:1; the trail is a little lighter (`fill_opacity: 0.6`) so text over
+  it stays readable on dark dashboards. Any colour you set yourself still wins.
+- The failed handle's icon is always white on the error red.
+
+## [2.3.0-fork.1] – 2026-12-11
+
+Fork of 2.2.0 with the changes proposed upstream (below) plus these fork-only options:
+
+- `preset: lock | cover`: a ready-made `states:` map for a lock or a garage door.
+- `theme: liquid`: the classic look as tinted glass, keeping all your colours.
+- `fill_style: gradient` (+ `style.fill_start_color`): a trail that builds as you slide.
+- `header_position: start | end` and `header_width`: the name beside the track.
+- `style` keys `row_gap` (card), `track_opacity`, `font_weight`.
+- Defaults: 16px between sliders (upstream 8px), medium prompt text (upstream 400).
 
 ### Added
 
