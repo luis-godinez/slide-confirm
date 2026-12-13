@@ -42,18 +42,14 @@ const look = (rest: string | undefined, moving: string, trail: number): StyleCon
 	fill_opacity: trail,
 });
 const FAILED = ha("error-color", "#db4437");
-const LOCK_MOVING = ha("state-lock-pending-color", "var(--orange-color, #ff9800)");
-const LOCKED = look(
-	ha("state-lock-locked-color", "var(--green-color, #4caf50)"),
-	LOCK_MOVING,
-	TRAIL,
-);
-const UNLOCKED = look(
-	ha("state-lock-unlocked-color", "var(--red-color, #f44336)"),
-	LOCK_MOVING,
-	TRAIL,
-);
-const COVER_MOVING = ha("state-cover-active-color", "var(--purple-color, #926bc7)");
+// Home Assistant's own names (frontend color.globals.ts): unlocking while leaving
+// "locked", locking while leaving "unlocked"; both orange by default.
+const UNLOCKING = ha("state-lock-unlocking-color", "var(--orange-color, #ff9800)");
+const LOCKING = ha("state-lock-locking-color", "var(--orange-color, #ff9800)");
+const LOCKED = look(ha("state-lock-locked-color", "var(--green-color, #4caf50)"), UNLOCKING, TRAIL);
+const UNLOCKED = look(ha("state-lock-unlocked-color", "var(--red-color, #f44336)"), LOCKING, TRAIL);
+// Open and moving covers: HA's cover "active" colour, blue by default.
+const COVER_MOVING = ha("state-cover-active-color", "var(--blue-color, #2196f3)");
 // A closed door is the quiet resting state: Home Assistant's inactive grey, which carries
 // the white (light) or black (dark) icon where the theme's plain handle could not.
 const CLOSED = look(ha("state-inactive-color", "var(--grey-color, #9e9e9e)"), COVER_MOVING, TRAIL);

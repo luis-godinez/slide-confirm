@@ -73,8 +73,8 @@ describe("fork: presets", () => {
 			.config.sliders;
 		expect(l.states!.locked.style).toMatchObject({
 			handle_color: expect.stringContaining("--state-lock-locked-color"),
-			pending_color: expect.stringContaining("--state-lock-pending-color"),
-			fill_color: expect.stringContaining("--state-lock-pending-color"),
+			pending_color: expect.stringContaining("--state-lock-unlocking-color"),
+			fill_color: expect.stringContaining("--state-lock-unlocking-color"),
 			icon_color: "var(--_sc-icon)",
 			confirmed_text_color: "var(--_sc-icon)",
 		});

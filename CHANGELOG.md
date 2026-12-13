@@ -4,6 +4,20 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [2.3.0-fork.7] – 2026-12-12
+
+Rebuilt on the updated upstream proposals (#25 re-tuned, #26 with `icon_color` /
+`fill_color`, the docs PR, and the #22 fix with the classic handle blend).
+
+### Changed
+
+- `preset: lock` waits in Home Assistant's real `--state-lock-unlocking-color` /
+  `--state-lock-locking-color` (the fork used a name HA doesn't define and fell back to
+  orange, so the look is the same unless your theme sets them).
+- `preset: cover`: open and moving use HA's cover "active" colour, which is **blue** by
+  default (the fork's fallback was purple; on a real dashboard HA's blue already applied).
+- The classic handle blend now comes from upstream; the fork keeps the liquid lens version.
+
 ## [2.3.0-fork.6] – 2026-12-11
 
 ### Changed

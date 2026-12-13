@@ -38,24 +38,15 @@ export const forkStyles = css`
 		--_sc-toward: white;
 	}
 
-	/* ---- the handle takes on the in-progress colour as it is slid ----
-	   At rest the handle shows the state's colour; slid all the way it shows the waiting
-	   colour it is about to hold, so releasing at the end is no jump. In between it blends
-	   by progress (--_p), in OKLCH so green to orange passes through yellow, not olive.
-	   Only the handle's colour changes; the icon keeps its own. Released early, the handle
-	   eases back to the state's colour as it glides home. */
-	@supports (color: color-mix(in srgb, red, blue)) {
-		.slider.dragging:not([class*="theme-"]):not(.liquid) .handle {
-			background-color: color-mix(
-				in oklch,
-				var(--_pending-color) calc(var(--_p, 0) * 100%),
-				var(--_handle-color)
-			);
-		}
-		.liquid.dragging .handle {
+	/* ---- liquid: the lens takes on the colour it will land on as it is slid ----
+	   The classic look's blend is upstream (slider.css.ts, --_landing-color); the lens tints
+	   the same way. Selectors carry :not([class*="theme-"]) so they outrank the classic
+	   blend, which would otherwise paint an opaque handle over the glass. */
+	@supports (color: color-mix(in oklch, red, blue)) {
+		.slider.liquid.dragging:not([class*="theme-"]) .handle {
 			--_tint: color-mix(
 				in oklch,
-				var(--_pending-color) calc(var(--_p, 0) * 100%),
+				var(--_landing-color) calc(var(--_p, 0) * 100%),
 				var(--_handle-color)
 			);
 		}
@@ -184,7 +175,7 @@ export const forkStyles = css`
 	}
 	/* Held: the lens swells and clears a little, keeping its state colour. Only scale
 	   animates during the drag, so the handle tracks the finger with no lag. */
-	.liquid.dragging .handle {
+	.slider.liquid.dragging:not([class*="theme-"]) .handle {
 		background:
 			linear-gradient(180deg, rgba(255, 255, 255, 0.28), rgba(255, 255, 255, 0) 55%),
 			color-mix(in srgb, var(--_lens) 74%, transparent);
