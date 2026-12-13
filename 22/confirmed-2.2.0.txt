@@ -1,0 +1,26 @@
+light (classic)   7.15:1 
+light ios         2.63:1 ILLEGIBLE
+light minimal       14:1 
+light glow        2.63:1 ILLEGIBLE
+light glass       1.66:1 ILLEGIBLE
+light tonal       2.63:1 ILLEGIBLE
+light sunrise     3.16:1 weak
+light outline     2.63:1 ILLEGIBLE
+light soft        2.63:1 ILLEGIBLE
+light arrows      2.63:1 ILLEGIBLE
+light mono       16.87:1 
+light hazard     10.59:1 
+light aurora      2.54:1 ILLEGIBLE
+dark  (classic)   3.48:1 weak
+dark  ios         2.63:1 ILLEGIBLE
+dark  minimal    10.98:1 
+dark  glow        2.63:1 ILLEGIBLE
+dark  glass       2.01:1 ILLEGIBLE
+dark  tonal       2.63:1 ILLEGIBLE
+dark  sunrise     3.16:1 weak
+dark  outline     2.63:1 ILLEGIBLE
+dark  soft        6.48:1 
+dark  arrows      2.63:1 ILLEGIBLE
+dark  mono       16.87:1 
+dark  hazard     10.59:1 
+dark  aurora      3.23:1 weak

@@ -1,0 +1,8 @@
+     × icon_color colours the handle icon at rest; the confirmed colours still apply after 173ms
+     × fill_color colours the fill, separately from the confirmed handle 84ms
+     × both follow the entity's state through states: 78ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+AssertionError: expected 'rgb(33, 33, 33)' to be 'rgb(1, 2, 3)' // Object.is equality
+AssertionError: expected 'rgb(200, 0, 0)' to be 'rgb(10, 20, 30)' // Object.is equality
+AssertionError: expected 'rgb(33, 33, 33)' to be 'rgb(17, 17, 17)' // Object.is equality
+      Tests  3 failed | 56 skipped (59)

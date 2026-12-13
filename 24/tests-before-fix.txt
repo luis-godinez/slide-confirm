@@ -1,0 +1,8 @@
+     × shows the focus ring after keyboard use, not after a finger or mouse slide 255ms
+     × has no tap highlight on the handle 64ms
+     × announces the outcome once, in a polite status region 74ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+AssertionError: expected true to be false // Object.is equality
+AssertionError: expected 'rgba(0, 0, 0, 0.18)' to be 'rgba(0, 0, 0, 0)' // Object.is equality
+AssertionError: expected undefined to be 'polite' // Object.is equality
+      Tests  3 failed | 43 skipped (46)

@@ -1,0 +1,8 @@
+     × does not fire when the entity enters a disabled_states state mid-slide 214ms
+     × does not fire when the disabled property is set mid-slide 92ms
+     × is back at rest after being removed and re-added while confirmed 96ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+AssertionError: expected 0.7 to be +0 // Object.is equality
+AssertionError: expected [ CustomEvent{ isTrusted: false } ] to have a length of +0 but got 1
+AssertionError: expected true to be false // Object.is equality
+      Tests  3 failed | 40 skipped (43)

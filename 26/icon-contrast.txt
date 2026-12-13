@@ -1,0 +1,4 @@
+before light: icon rgb(33, 33, 33) on rgb(255, 166, 0) = 8.2:1
+before dark : icon rgb(225, 225, 225) on rgb(255, 166, 0) = 1.5:1
+after  light: icon rgb(26, 26, 26) on rgb(255, 166, 0) = 8.9:1
+after  dark : icon rgb(26, 26, 26) on rgb(255, 166, 0) = 8.9:1
