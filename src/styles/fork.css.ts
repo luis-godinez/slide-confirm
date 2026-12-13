@@ -15,6 +15,20 @@ export const forkStyles = css`
 		font-weight: var(--slide-confirm-font-weight, 500);
 	}
 
+	/* ---- liquid: the lens takes on the colour it will land on as it is slid ----
+	   The classic look's blend is upstream (slider.css.ts, --_landing-color); the lens tints
+	   the same way. Selectors carry :not([class*="theme-"]) so they outrank the classic
+	   blend, which would otherwise paint an opaque handle over the glass. */
+	@supports (color: color-mix(in oklch, red, blue)) {
+		.slider.liquid.dragging:not([class*="theme-"]) .handle {
+			--_tint: color-mix(
+				in oklch,
+				var(--_landing-color) calc(var(--_p, 0) * 100%),
+				var(--_handle-color)
+			);
+		}
+	}
+
 	/* ---- fill_style: gradient ------------------------------------------------------
 	   A trail from the resting edge (fill_start_color, default transparent) to fill_color
 	   at the handle. It runs to the handle's far edge and ends in a cap with the handle's
@@ -93,8 +107,114 @@ export const forkStyles = css`
 		min-width: 0;
 	}
 
+	/* ---- theme: liquid -------------------------------------------------------------
+	   The classic look rendered as tinted glass; every colour, per-state style and fill
+	   option still applies. Layers inside the track, bottom to top: track colour (::before),
+	   prompt, fill (z 1), sheen (::after, z 1), outcome texts (z 3, gradient), handle (z 4).
+	   The handle's tint follows the phase. --_lens deepens the tint a little so a light
+	   track behind the glass can't wash out a white icon (stays >= 3:1 in light and dark). */
+	.liquid .handle {
+		--_tint: var(--_handle-color);
+		--_lens: color-mix(in srgb, var(--_tint) 80%, black);
+		z-index: 4;
+		border: none;
+		background:
+			linear-gradient(
+				180deg,
+				rgba(255, 255, 255, 0.34) 0%,
+				rgba(255, 255, 255, 0.06) 46%,
+				rgba(255, 255, 255, 0) 60%,
+				rgba(255, 255, 255, 0.12) 100%
+			),
+			color-mix(in srgb, var(--_lens) 84%, transparent);
+		box-shadow:
+			inset 0 1px 0.5px rgba(255, 255, 255, 0.75),
+			inset 0 -1px 1px rgba(255, 255, 255, 0.3),
+			inset 0 0 0 0.5px rgba(255, 255, 255, 0.35),
+			0 4px 14px -2px rgba(0, 0, 0, 0.22),
+			0 1px 3px rgba(0, 0, 0, 0.12);
+		-webkit-backdrop-filter: blur(8px) saturate(1.8);
+		backdrop-filter: blur(8px) saturate(1.8);
+	}
+	.liquid.confirmed .handle {
+		--_tint: var(--_confirmed-color);
+	}
+	.liquid.pending .handle {
+		--_tint: var(--_pending-color);
+	}
+	.liquid.failed-hold .handle {
+		--_tint: var(--_failed-color);
+	}
+	/* A symmetric dark halo under the glyph (as on Apple's glass controls): it keeps an edge
+	   against whatever shows through, without pulling the icon's visual weight down. */
+	.liquid .handle ha-icon {
+		filter: drop-shadow(0 0 1px rgba(0, 0, 0, 0.35)) drop-shadow(0 0 2px rgba(0, 0, 0, 0.2));
+	}
+	/* Held: the lens swells and clears a little, keeping its state colour. Only scale
+	   animates during the drag, so the handle tracks the finger with no lag. */
+	.slider.liquid.dragging:not([class*="theme-"]) .handle {
+		background:
+			linear-gradient(180deg, rgba(255, 255, 255, 0.28), rgba(255, 255, 255, 0) 55%),
+			color-mix(in srgb, var(--_lens) 74%, transparent);
+		-webkit-backdrop-filter: blur(1.5px) saturate(1.8);
+		backdrop-filter: blur(1.5px) saturate(1.8);
+		scale: 1.12;
+		transition: scale 150ms ease-out;
+	}
+	.liquid:not(.dragging) .handle {
+		transition:
+			transform 300ms,
+			translate 300ms,
+			scale 200ms ease-out,
+			border-color 300ms;
+	}
+	.liquid.instant .handle {
+		transition: none;
+	}
+	/* The failure's eased glide home, which the rule above would otherwise override. */
+	.liquid.returning .handle {
+		transition:
+			transform 600ms cubic-bezier(0.4, 0, 0.2, 1),
+			translate 600ms cubic-bezier(0.4, 0, 0.2, 1),
+			scale 200ms;
+	}
+	.liquid .handle:focus-visible:not(.pointer-focus) {
+		box-shadow:
+			0 0 0 3px var(--_confirmed-color),
+			inset 0 1px 1px rgba(255, 255, 255, 0.85);
+	}
+
+	/* Frosted track: a soft top-lit wash and thin light rims. */
+	.liquid .track::before {
+		opacity: calc(var(--slide-confirm-track-opacity, 0.38) * 0.7);
+	}
+	.liquid .track::after {
+		content: "";
+		position: absolute;
+		inset: 0;
+		z-index: 1;
+		border-radius: inherit;
+		pointer-events: none;
+		background: linear-gradient(180deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0) 70%);
+		box-shadow:
+			inset 0 1px 0.5px rgba(255, 255, 255, 0.5),
+			inset 0 -1px 0.5px rgba(255, 255, 255, 0.14),
+			inset 0 0 0 0.5px rgba(255, 255, 255, 0.18),
+			inset 0 2px 8px rgba(0, 0, 0, 0.08);
+	}
+	.liquid .fill-clip {
+		z-index: 1;
+	}
+	/* At rest the trail fades away rather than tinting the empty, see-through handle. */
+	.liquid.fill-gradient:not(.away) .fill {
+		opacity: 0;
+	}
+
 	@media (prefers-reduced-motion: reduce) {
-		.fill-gradient .fill {
+		.fill-gradient .fill,
+		.liquid .handle,
+		.liquid.dragging .handle,
+		.liquid.returning .handle {
 			transition: none;
 		}
 	}

@@ -460,7 +460,10 @@ export class SlideConfirmSlider extends LitElement {
 				class=${classMap({
 					slider: true,
 					rtl: view.direction === "rtl",
-					[`theme-${c.theme}`]: !!c.theme,
+					// Fork: liquid is the classic layout in glass, so it must not pick up the
+					// shared [class*="theme-"] rules the other themes are built on.
+					[`theme-${c.theme}`]: !!c.theme && c.theme !== "liquid",
+					liquid: c.theme === "liquid",
 					instant: this._instant,
 					dragging: this._dragging,
 					confirmed: this._confirmed,
@@ -474,6 +477,8 @@ export class SlideConfirmSlider extends LitElement {
 					"fill-gradient": c.fill_style === "gradient",
 					"header-start": hasHeader && c.header_position === "start",
 					"header-end": hasHeader && c.header_position === "end",
+					// The handle is held or off its rest position.
+					away: this._dragging || this._progress > 0 || this._confirmed,
 					disabled,
 				})}
 				style=${styleMap(vars)}
