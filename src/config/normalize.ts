@@ -23,6 +23,7 @@ import {
 	STYLE_KEYS,
 	type StyleConfig,
 } from "./schema";
+import { applyLook, autoLookFor } from "./auto-look";
 
 /**
  * Thrown for configs the card cannot render. Home Assistant shows the message
@@ -71,6 +72,9 @@ const KNOWN_SLIDER_KEYS: ReadonlySet<string> = new Set([
 	"fill_style",
 	"header_position",
 	"header_width",
+	"auto_look",
+	// Removed fork option; it gets its own warning below instead of "unknown key".
+	"preset",
 	"show_header",
 	"theme",
 	"disabled_states",
@@ -113,7 +117,7 @@ export function normalizeConfig(raw: unknown): NormalizeResult {
 	const cardStyle = normalizeStyle(input.style, "`style`", warnings);
 
 	const sliders = input.sliders.map((slider, index) => {
-		const result = normalizeSlider(slider, index, cardDirection, cardTheme, cardLayout);
+		const result = normalizeSlider(slider, index, cardDirection, cardTheme, cardLayout, cardStyle);
 		warnings.push(...result.warnings);
 		legacy ||= result.legacy;
 		return result.config;
@@ -189,12 +193,50 @@ function normalizeSlider(
 	cardDirection: SlideDirection,
 	cardTheme?: SliderTheme,
 	cardLayout: CardLayout = {},
+	cardStyle?: StyleConfig,
 ): SliderResult {
 	const where = `Slider ${index + 1}`;
 	if (!isObject(raw)) throw new ConfigError(`${where} must be an object`);
-	const input = raw as SliderConfigInput;
+	let input = raw as SliderConfigInput;
 	const warnings: string[] = [];
 	let legacy = false;
+
+	// Fork: a lock or cover slider with no action of its own (no `confirm_action`, no
+	// `states:`) brings its own look (config/auto-look.ts). Such a slider does nothing
+	// upstream, so no working config changes; one with an action is the user's own setup and
+	// is left alone. The look is expanded first, as the lowest layer: look < card style <
+	// slider options. `auto_look: false` opts out.
+	if (input.preset !== undefined) {
+		warnings.push(
+			`${where}: \`preset\` was removed; the lock and cover look now follows the entity (\`auto_look: false\` turns it off)`,
+		);
+	}
+	const lookEntity = typeof input.entity === "string" ? input.entity : undefined;
+	const look =
+		lookEntity && normalizeBoolean(input.auto_look, `${where}.auto_look`) !== false
+			? autoLookFor(input)
+			: undefined;
+	if (look && lookEntity) {
+		const set = (v: unknown) => v !== undefined && v !== null && v !== "";
+		const sliderKeys = new Set(
+			STATE_KEYS.filter(
+				(key) =>
+					key !== "style" &&
+					key !== "confirm_action" &&
+					key !== "direction" &&
+					(set(input[key]) ||
+						Object.entries(LEGACY_SLIDER_KEYS).some(
+							([old, now]) => now === key && set(input[old]),
+						)),
+			),
+		);
+		const ownStyle = isObject(input.style) ? (input.style as Record<string, unknown>) : {};
+		const styleKeys = new Set([
+			...Object.keys(cardStyle ?? {}),
+			...Object.keys(ownStyle).filter((k) => set(ownStyle[k])),
+		]);
+		input = applyLook(input, look, lookEntity, { sliderKeys, styleKeys });
+	}
 
 	// Resolve v1 camelCase keys. The v2 key wins when both are present.
 	const text: Partial<Record<keyof SliderConfig, string>> = {};

@@ -1,4 +1,5 @@
 import { html, LitElement, nothing } from "lit";
+import { autoLookFor, LOOKS } from "./config/auto-look";
 import { property, state } from "lit/decorators.js";
 
 import {
@@ -145,6 +146,7 @@ export const CARD_SCHEMA: HaFormSchema[] = [
 
 export const SLIDER_SCHEMA: HaFormSchema[] = [
 	{ name: "entity", selector: { entity: {} } },
+	{ name: "auto_look", selector: { boolean: {} } },
 	{
 		type: "grid",
 		name: "",
@@ -276,11 +278,14 @@ const LABELS: Record<string, string> = {
 	font_weight: "Font weight",
 	row_gap: "Space between sliders",
 	fill_style: "Fill",
+	auto_look: "Lock / cover look from the entity",
 	header_position: "Name and icon position",
 	header_width: "Name column width",
 };
 
 const HELPERS: Record<string, string> = {
+	auto_look:
+		"A lock or cover with no action of its own slides each way with Home Assistant's state colors.",
 	direction: "Leave empty to use the card default (left to right).",
 	theme: "Built-in look. Leave empty for the classic look (or the card's theme).",
 	entity: "Optional. Supplies the default name and icon and enables the state options below.",
@@ -320,6 +325,9 @@ const sliderTitle = (raw: SliderConfigInput, index: number): string =>
 	`Slider ${index + 1}`;
 
 const actionSummary = (slider: SliderConfigInput): string => {
+	const look = autoLookFor(slider);
+	if (look === LOOKS.lock) return "Lock: unlock ⇄ lock";
+	if (look === LOOKS.cover) return "Cover: open ⇄ close";
 	if (slider.states && typeof slider.states === "object") return "Actions per entity state";
 	const a = slider.confirm_action;
 	if (!a || typeof a !== "object") return "No action";

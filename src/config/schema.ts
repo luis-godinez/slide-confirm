@@ -257,6 +257,8 @@ export interface SliderConfigInput {
 	reset_delay?: number;
 	confirm_timeout?: number;
 	haptic?: boolean;
+	/** Fork: `false` turns off the lock / cover look; see config/auto-look.ts. */
+	auto_look?: boolean;
 	fill_style?: FillStyle;
 	header_position?: HeaderPosition;
 	header_width?: string | number;

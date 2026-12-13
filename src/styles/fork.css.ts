@@ -15,6 +15,29 @@ export const forkStyles = css`
 		font-weight: var(--slide-confirm-font-weight, 500);
 	}
 
+	/* ---- lock / cover look: icon and colour depth ----
+	   The look's handles (config/auto-look.ts) carry a white icon on a light dashboard and a black one on a dark
+	   dashboard (Home Assistant reports dark mode to the card). On light dashboards the
+	   look's bright state colours mix toward black by --_sc-depth so white reads on them;
+	   the liquid lens deepens on its own, so it needs less. */
+	.slider {
+		--_sc-icon: #fff;
+		--_sc-depth: 60%;
+	}
+	.slider.liquid {
+		--_sc-depth: 75%;
+	}
+	.slider.dark,
+	.slider.liquid.dark {
+		--_sc-icon: #1c1c1c;
+		--_sc-depth: 100%;
+	}
+	/* The lens darkens its tint, which a black icon can't afford: lighten first. */
+	.slider.liquid.dark {
+		--_sc-depth: 75%;
+		--_sc-toward: white;
+	}
+
 	/* ---- liquid: the lens takes on the colour it will land on as it is slid ----
 	   The classic look's blend is upstream (slider.css.ts, --_landing-color); the lens tints
 	   the same way. Selectors carry :not([class*="theme-"]) so they outrank the classic

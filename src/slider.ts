@@ -16,6 +16,7 @@ import {
 import { sliderStyles } from "./styles/slider.css";
 import { themeStyles } from "./styles/themes.css";
 import { forkStyles } from "./styles/fork.css";
+import { resolveAutoIcon } from "./config/auto-look";
 import type { HassEntity, HomeAssistant } from "./types/home-assistant";
 import { fireEvent } from "./util/fire-event";
 
@@ -432,6 +433,9 @@ export class SlideConfirmSlider extends LitElement {
 							}
 						: { text: prompt, icon: view.icon_unconfirmed };
 
+		// Fork: a cover's look names its icons by role; draw the one for its device_class.
+		shown.icon = resolveAutoIcon(shown.icon, stateObj?.attributes.device_class) ?? shown.icon;
+
 		const vars: Record<string, string> = styleToCustomProperties(view.style);
 		if (this._trackWidth > 0) vars["--_track-w"] = `${this._trackWidth}px`;
 		if (c.header_width !== undefined) vars["--_header-width"] = c.header_width;
@@ -475,6 +479,7 @@ export class SlideConfirmSlider extends LitElement {
 					waits: !!c.entity && c.reset_delay === 0,
 					// Fork classes (styles in fork.css.ts).
 					"fill-gradient": c.fill_style === "gradient",
+					dark: this.hass?.themes?.darkMode === true,
 					"header-start": hasHeader && c.header_position === "start",
 					"header-end": hasHeader && c.header_position === "end",
 					// The handle is held or off its rest position.
