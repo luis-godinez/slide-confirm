@@ -15,6 +15,7 @@ import {
 } from "./logic";
 import { sliderStyles } from "./styles/slider.css";
 import { themeStyles } from "./styles/themes.css";
+import { forkStyles } from "./styles/fork.css";
 import type { HassEntity, HomeAssistant } from "./types/home-assistant";
 import { fireEvent } from "./util/fire-event";
 
@@ -55,7 +56,7 @@ interface SliderView extends SliderStateConfig {
  * interacting, so rendering at rest needs no DOM reads.
  */
 export class SlideConfirmSlider extends LitElement {
-	static styles = [sliderStyles, themeStyles];
+	static styles = [sliderStyles, themeStyles, forkStyles];
 
 	@property({ attribute: false }) config!: SliderConfig;
 	@property({ attribute: false }) hass?: HomeAssistant;
@@ -433,6 +434,7 @@ export class SlideConfirmSlider extends LitElement {
 
 		const vars: Record<string, string> = styleToCustomProperties(view.style);
 		if (this._trackWidth > 0) vars["--_track-w"] = `${this._trackWidth}px`;
+		if (c.header_width !== undefined) vars["--_header-width"] = c.header_width;
 		if (this._geometry && (this._progress > 0 || this._confirmed || this._failed)) {
 			vars["--_x"] = `${translateX(this._progress, this._geometry, view.direction)}px`;
 			vars["--_p"] = `${this._progress}`;
@@ -441,9 +443,12 @@ export class SlideConfirmSlider extends LitElement {
 			}
 		}
 
+		// Fork: beside the track the header is a narrow title column; the entity's own icon
+		// would crowd the name and repeat the handle's icon, so only an explicit `icon` shows.
+		const besideTrack = c.header_position === "start" || c.header_position === "end";
 		const icon = c.icon
 			? html`<ha-icon part="icon" .icon=${c.icon}></ha-icon>`
-			: stateObj
+			: stateObj && !besideTrack
 				? html`<ha-state-icon part="icon" .hass=${this.hass} .stateObj=${stateObj}></ha-state-icon>`
 				: nothing;
 		const hasHeader =
@@ -465,6 +470,10 @@ export class SlideConfirmSlider extends LitElement {
 					returning: this._failed && !this._failedHold,
 					// The handle lands on the waiting colour, not the confirmed one (blend target).
 					waits: !!c.entity && c.reset_delay === 0,
+					// Fork classes (styles in fork.css.ts).
+					"fill-gradient": c.fill_style === "gradient",
+					"header-start": hasHeader && c.header_position === "start",
+					"header-end": hasHeader && c.header_position === "end",
 					disabled,
 				})}
 				style=${styleMap(vars)}

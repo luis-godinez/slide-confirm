@@ -25,7 +25,8 @@ const EST = {
 	cardHeader: 60,
 	sliderTrack: 50,
 	sliderHeader: 28,
-	sliderGap: 8,
+	/** Fork default row_gap (upstream 8). */
+	sliderGap: 16,
 	gridRow: 56,
 	gridGap: 8,
 	cardSizeUnit: 50,
@@ -72,15 +73,20 @@ export class SlideConfirmCard extends LitElement {
 	private _estimatedHeight(): number {
 		const c = this._config;
 		if (!c) return EST.cardPadding + EST.sliderTrack;
+		// Fork: the card's row_gap, when it is in px (other units fall back to the default).
+		const rowGap = styleToCustomProperties(c.style)["--slide-confirm-row-gap"];
+		const gap = rowGap?.endsWith("px") ? parseFloat(rowGap) : EST.sliderGap;
 		let h = EST.cardPadding + (c.header ? EST.cardHeader : 0);
 		c.sliders.forEach((s, i) => {
+			// Fork: a header beside the track (header_position start / end) adds no height.
 			const hasHeader =
 				s.show_header !== false &&
+				(s.header_position === undefined || s.header_position === "top") &&
 				(s.name !== undefined ||
 					s.icon !== undefined ||
 					s.label !== undefined ||
 					s.entity !== undefined);
-			h += EST.sliderTrack + (hasHeader ? EST.sliderHeader : 0) + (i > 0 ? EST.sliderGap : 0);
+			h += EST.sliderTrack + (hasHeader ? EST.sliderHeader : 0) + (i > 0 ? gap : 0);
 		});
 		return h;
 	}
