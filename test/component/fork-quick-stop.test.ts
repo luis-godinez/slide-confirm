@@ -90,7 +90,7 @@ async function mount(state: string, features = CAN_STOP) {
 describe("fork: a moving cover stops on a touch or a short slide", () => {
 	it("opening: shows the status and the action, keeps the hourglass, points back", async () => {
 		const { $, text, icon } = await mount("opening");
-		expect(text()).toBe("Opening · slide to stop");
+		expect(text()).toBe("Opening · Touch to stop");
 		expect(icon()).toBe("mdi:timer-sand");
 		expect($(".slider").classList.contains("rtl")).toBe(true);
 		expect($(".slider").classList.contains("quick")).toBe(true);
@@ -99,18 +99,21 @@ describe("fork: a moving cover stops on a touch or a short slide", () => {
 
 	it("closing: points the other way", async () => {
 		const { $, text } = await mount("closing");
-		expect(text()).toBe("Closing · slide to stop");
+		expect(text()).toBe("Closing · Touch to stop");
 		expect($(".slider").classList.contains("rtl")).toBe(false);
 	});
 
 	it("a tap anywhere on the track stops it, then waits with 'Stopping…'", async () => {
-		const { pointer, stops, text, settle, $ } = await mount("opening");
+		const { el, pointer, stops, text, settle, $ } = await mount("opening");
 		pointer("pointerdown", -120);
 		pointer("pointerup", -120);
 		await settle();
 		expect(stops()).toBe(1);
 		expect(text()).toBe("Stopping…");
 		expect($(".slider").classList.contains("pending")).toBe(true);
+		// A stop interrupts; it doesn't move the handle across like a state change.
+		expect($(".slider").classList.contains("in-place")).toBe(true);
+		expect(el.progress).toBe(0);
 	});
 
 	it("a short slide either way stops it before the finger lifts", async () => {
@@ -214,7 +217,7 @@ describe("fork: a moving cover stops on a touch or a short slide", () => {
 		el.hass = hassAt("opening");
 		await settle();
 		expect(el.phase).toBe("idle");
-		expect(text()).toBe("Opening · slide to stop");
+		expect(text()).toBe("Opening · Touch to stop");
 
 		pointer("pointerdown");
 		pointer("pointerup");

@@ -112,7 +112,7 @@ const COVER_STOP = 8;
  */
 const stopWhile = (moving: string, direction: "ltr" | "rtl", entity: string): SliderStateInput => ({
 	direction,
-	text_unconfirmed: `${moving} · slide to stop`,
+	text_unconfirmed: `${moving} · Touch to stop`,
 	text_pending: "Stopping…",
 	icon_unconfirmed: "mdi:timer-sand",
 	icon_pending: "mdi:timer-sand",

@@ -47,10 +47,10 @@ describe("fork: lock and cover look from the entity", () => {
 		expect(s.states!.closed.confirm_action.perform_action).toBe("cover.open_cover");
 		expect(s.states!.open.confirm_action.perform_action).toBe("cover.close_cover");
 		expect(s.states!.closed.icon_pending).toBe("mdi:timer-sand");
-		// Moving: touch or slide to stop, only on a cover that can stop (feature 8).
+		// Moving: "Touch to stop", only on a cover that can stop (feature 8).
 		expect(s.states!.opening).toMatchObject({
 			direction: "rtl",
-			text_unconfirmed: "Opening · slide to stop",
+			text_unconfirmed: "Opening · Touch to stop",
 			text_pending: "Stopping…",
 			icon_unconfirmed: "mdi:timer-sand",
 			quick_confirm: true,
@@ -59,7 +59,7 @@ describe("fork: lock and cover look from the entity", () => {
 		});
 		expect(s.states!.closing).toMatchObject({
 			direction: "ltr",
-			text_unconfirmed: "Closing · slide to stop",
+			text_unconfirmed: "Closing · Touch to stop",
 			quick_confirm: true,
 		});
 		expect(s.states!.closed.quick_confirm).toBeUndefined();

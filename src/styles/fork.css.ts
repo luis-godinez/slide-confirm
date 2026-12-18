@@ -237,6 +237,10 @@ export const forkStyles = css`
 	   The whole track is the target. pan-y hands vertical moves to the page so a scroll
 	   that starts on the slider still scrolls; sideways moves reach the slider. The handle
 	   breathes like the waiting glow, so it reads as live while the door moves. */
+	/* Stopping waits in place: no fill sweeping across the track. */
+	.in-place .fill {
+		width: 0;
+	}
 	.quick .track,
 	.quick .handle {
 		touch-action: pan-y;

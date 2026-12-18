@@ -402,7 +402,9 @@ export class SlideConfirmSlider extends LitElement {
 		// The view the user slid, captured before anything re-renders.
 		const view = this._view();
 		this._confirmedView = view;
-		this._progress = 1;
+		// Fork: quick_confirm interrupts (a stop), it doesn't change the state the slider
+		// points at, so the handle stays where it is instead of travelling to the far end.
+		this._progress = view.quick_confirm ? 0 : 1;
 		this._confirmed = true;
 		this._stateAtConfirm = this._stateObj?.state;
 		this._leftConfirmState = false;
@@ -557,6 +559,8 @@ export class SlideConfirmSlider extends LitElement {
 					"header-end": hasHeader && c.header_position === "end",
 					// quick_confirm: a touch or a short slide confirms.
 					quick: view.quick_confirm === true && !this._confirmed && !disabled,
+					// ...and once confirmed it waits in place (no full fill, handle at rest).
+					"in-place": this._confirmed && view.quick_confirm === true,
 					// The handle is held or off its rest position.
 					away: this._dragging || this._progress > 0 || this._confirmed,
 					disabled,
