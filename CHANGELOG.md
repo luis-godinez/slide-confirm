@@ -4,6 +4,20 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [2.3.0-fork.9] – 2026-12-18
+
+### Added
+
+- **Stop a moving cover.** While a cover that can stop (`supported_features` includes 8) is
+  opening or closing, the slider stays live: the hourglass stays, the text reads
+  "Opening · slide to stop" (or "Closing · …"), and a touch anywhere on the slider, about
+  10px of slide either way, a mouse click, or Enter / Space / an arrow key calls
+  `cover.stop_cover`. A vertical move still scrolls the page. Starting a door still takes
+  the full slide; stopping one is the safe action, so it only has to be quick. Covers that
+  can't stop behave as before (disabled while moving).
+- `states:` entries take `quick_confirm: true` (confirm on a touch or a short slide) and
+  `requires_feature: N` (the entry applies only when the entity supports those features).
+
 ## [2.3.0-fork.8] – 2026-12-13
 
 Built on the upstream proposals #23–#29, with one commit per fork feature.
