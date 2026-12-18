@@ -4,6 +4,16 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [2.3.0-fork.10] – 2026-12-18
+
+### Changed
+
+- Stopping a moving cover leaves the handle where it is: a stop interrupts the door, it
+  doesn't change its state, so the handle no longer travels to the far end and the track
+  doesn't fill. It pulses while "Stopping…" shows.
+- The label reads "Opening · Touch to stop" (was "slide to stop"): any touch stops the door,
+  so the label names the simplest gesture.
+
 ## [2.3.0-fork.9] – 2026-12-18
 
 ### Added
