@@ -38,6 +38,12 @@ export interface SlideConfirmedDetail {
 export const FAILED_HOLD_MS = 1400;
 export const FAILED_RETURN_MS = 600;
 
+/**
+ * Fork, `quick_confirm`: how far (px) a finger has to move sideways before it counts as a
+ * slide and confirms. Moving as far up or down first is a page scroll and does nothing.
+ */
+export const QUICK_SLIDE_PX = 10;
+
 /** What the slider is doing; drives the classes, texts and the status announcement. */
 export type SliderPhase = "idle" | "dragging" | "confirmed" | "pending" | "failed";
 
@@ -98,6 +104,8 @@ export class SlideConfirmSlider extends LitElement {
 	private _confirmedView?: SliderView;
 	/** isDisabled as of the last update; becoming disabled mid-slide drops the slide. */
 	private _lastDisabled = false;
+	/** Fork, `quick_confirm`: a touch that may still turn out to be a tap, a slide or a scroll. */
+	private _quick?: { id: number; x: number; y: number };
 
 	/** Current progress, 0..1. Read-only; exposed for the card and tests. */
 	get progress(): number {
@@ -136,13 +144,24 @@ export class SlideConfirmSlider extends LitElement {
 		return id ? this.hass?.states?.[id] : undefined;
 	}
 
+	/**
+	 * The `states` entry for an entity state, if listed. Fork: an entry with
+	 * `requires_feature` counts only when the entity supports that feature.
+	 */
+	private _entryFor(state: string | undefined): SliderStateConfig | undefined {
+		const entry = state !== undefined ? this.config.states?.[state] : undefined;
+		if (!entry || entry.requires_feature === undefined) return entry;
+		const features = Number(this._stateObj?.attributes.supported_features ?? 0);
+		return (features & entry.requires_feature) === entry.requires_feature ? entry : undefined;
+	}
+
 	/** The entry of `states` for the entity's current state, or the slider's own options. */
 	private _view(): SliderView {
 		if (this._confirmed && this._confirmedView) return this._confirmedView;
 		const c = this.config;
 		if (!c.states) return { ...c, unlisted: false };
 		const current = this._stateObj?.state;
-		const entry = current !== undefined ? c.states[current] : undefined;
+		const entry = this._entryFor(current);
 		return entry ? { ...entry, stateKey: current, unlisted: false } : { ...c, unlisted: true };
 	}
 
@@ -182,8 +201,7 @@ export class SlideConfirmSlider extends LitElement {
 		) {
 			const current = this._stateObj?.state;
 			if (current !== this._stateAtConfirm) this._leftConfirmState = true;
-			const states = this.config.states;
-			const settled = !states || (current !== undefined && current in states);
+			const settled = !this.config.states || this._entryFor(current) !== undefined;
 			if (current === undefined || current === "unavailable") {
 				// Gone offline while waiting: the action can't be confirmed. Checked before
 				// `settled`, since with `states` an offline entity is never a listed state.
@@ -204,6 +222,9 @@ export class SlideConfirmSlider extends LitElement {
 		const becameDisabled = disabled && !this._lastDisabled;
 		this._lastDisabled = disabled;
 		if (!last) return;
+		if (view.stateKey !== last.stateKey || view.unlisted !== last.unlisted || becameDisabled) {
+			this._quick = undefined;
+		}
 		if (
 			!this._confirmed &&
 			(view.stateKey !== last.stateKey || view.unlisted !== last.unlisted || becameDisabled) &&
@@ -251,6 +272,8 @@ export class SlideConfirmSlider extends LitElement {
 
 	private _onPointerDown(e: PointerEvent): void {
 		if (this.isDisabled || this._confirmed || this._dragging || this._failed) return;
+		// Fork: quick_confirm is handled on the whole track (_onQuickDown).
+		if (this._view().quick_confirm) return;
 		if (e.pointerType === "mouse" && e.button !== 0) return;
 		e.preventDefault();
 		// preventDefault above also suppresses click-to-focus; keyboard users who click first still expect arrows to work.
@@ -304,8 +327,58 @@ export class SlideConfirmSlider extends LitElement {
 		}
 	}
 
+	// ---- fork: quick_confirm ------------------------------------------------
+	// A touch anywhere on the track confirms on release; a finger that moves QUICK_SLIDE_PX
+	// sideways confirms right away; one that moves as far up or down first is scrolling the
+	// page (touch-action: pan-y lets the browser take it). A mouse confirms on press.
+
+	private _onQuickDown(e: PointerEvent): void {
+		if (!this._view().quick_confirm) return;
+		if (this.isDisabled || this._confirmed || this._failed || this._quick) return;
+		if (e.pointerType === "mouse" && e.button !== 0) return;
+		this._geometry = this._measure();
+		if (e.pointerType === "mouse") {
+			e.preventDefault();
+			this._confirm();
+			return;
+		}
+		this._quick = { id: e.pointerId, x: e.clientX, y: e.clientY };
+	}
+
+	private _onQuickMove(e: PointerEvent): void {
+		const q = this._quick;
+		if (!q || e.pointerId !== q.id) return;
+		const dx = Math.abs(e.clientX - q.x);
+		const dy = Math.abs(e.clientY - q.y);
+		if (dx >= QUICK_SLIDE_PX && dx >= dy) {
+			this._quick = undefined;
+			this._confirm();
+		} else if (dy >= QUICK_SLIDE_PX) {
+			this._quick = undefined;
+		}
+	}
+
+	private _onQuickUp(e: PointerEvent): void {
+		const q = this._quick;
+		if (!q || e.pointerId !== q.id) return;
+		this._quick = undefined;
+		this._confirm();
+	}
+
+	private _onQuickCancel(e: PointerEvent): void {
+		if (this._quick?.id === e.pointerId) this._quick = undefined;
+	}
+
 	private _onKeyDown(e: KeyboardEvent): void {
 		if (this.isDisabled || this._confirmed || this._failed) return;
+		if (this._view().quick_confirm) {
+			if (!["Enter", " ", "ArrowLeft", "ArrowRight", "Home", "End"].includes(e.key)) return;
+			e.preventDefault();
+			this._pointerFocus = false;
+			this._geometry = this._measure();
+			this._confirm();
+			return;
+		}
 		const next = applyKey(this._progress, e.key, this._view().direction);
 		if (next === null) return;
 		e.preventDefault();
@@ -482,6 +555,8 @@ export class SlideConfirmSlider extends LitElement {
 					dark: this.hass?.themes?.darkMode === true,
 					"header-start": hasHeader && c.header_position === "start",
 					"header-end": hasHeader && c.header_position === "end",
+					// quick_confirm: a touch or a short slide confirms.
+					quick: view.quick_confirm === true && !this._confirmed && !disabled,
 					// The handle is held or off its rest position.
 					away: this._dragging || this._progress > 0 || this._confirmed,
 					disabled,
@@ -503,7 +578,14 @@ export class SlideConfirmSlider extends LitElement {
 							`
 						: nothing
 				}
-				<div class="track" part="track">
+				<div
+					class="track"
+					part="track"
+					@pointerdown=${this._onQuickDown}
+					@pointermove=${this._onQuickMove}
+					@pointerup=${this._onQuickUp}
+					@pointercancel=${this._onQuickCancel}
+				>
 					<div class="fill-clip"><div class="fill" part="fill"></div></div>
 					<div class="text" part="text">${shown.text}</div>
 					<div

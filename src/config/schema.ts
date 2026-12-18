@@ -166,6 +166,16 @@ export interface SliderStateConfig {
 	confirm_action: ActionConfig;
 	/** The slider's `style` with the entry's own `style` merged over it. */
 	style?: StyleConfig;
+	/**
+	 * Fork: a touch, a click, a key or the start of a slide confirms; no full slide needed.
+	 * For an action that must be quick, like stopping a moving garage door.
+	 */
+	quick_confirm?: boolean;
+	/**
+	 * Fork: the entry applies only when the entity's `supported_features` has all these
+	 * bits (e.g. 8 = a cover that can stop); otherwise the state counts as unlisted.
+	 */
+	requires_feature?: number;
 }
 
 /** Keys a `states:` entry may set. */
@@ -181,6 +191,8 @@ export const STATE_KEYS: readonly (keyof SliderStateConfig)[] = [
 	"icon_failed",
 	"confirm_action",
 	"style",
+	"quick_confirm",
+	"requires_feature",
 ];
 
 /** Normalized slider: defaults applied, legacy keys mapped. */
@@ -288,6 +300,8 @@ export interface SliderStateInput {
 	icon_failed?: string;
 	confirm_action?: ActionConfigInput;
 	style?: StyleConfig;
+	quick_confirm?: boolean;
+	requires_feature?: number;
 	[extra: string]: unknown;
 }
 

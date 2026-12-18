@@ -7,11 +7,11 @@ import type { SliderConfigInput, SliderStateInput, StyleConfig } from "./schema"
  * `auto_look: false` opts out.
  *
  * The look expands into an ordinary `states:` map before normalization, so it adds no
- * runtime behaviour of its own (except cover icons, below). Only the two resting states are
- * listed: transitional and fault states (locking, unlocking, jammed, open,
- * opening, closing, unavailable, unknown) stay unlisted, which disables the
- * slider and shows Home Assistant's own state text. An offline lock is never
- * presented as locked.
+ * runtime behaviour of its own (except cover icons, below). The resting states are listed,
+ * plus, for a cover that can stop, "opening" and "closing" (slide or touch to stop). Other
+ * transitional and fault states (locking, unlocking, jammed, open, unavailable, unknown, and
+ * opening/closing on a cover that can't stop) stay unlisted, which disables the slider and
+ * shows Home Assistant's own state text. An offline lock is never presented as locked.
  */
 
 /**
@@ -101,6 +101,27 @@ export function resolveAutoIcon(
 	return icon === COVER_CLOSED ? set[0] : icon === COVER_OPEN ? set[1] : set[2];
 }
 
+/** Home Assistant's CoverEntityFeature.STOP. */
+const COVER_STOP = 8;
+
+/**
+ * A moving cover: any touch, or the start of a slide either way, stops it. Starting a door
+ * takes a deliberate slide; stopping one is the safe action and has to be quick when the
+ * wrong door is moving. The handle points back the way the door came, so the handle stays
+ * where the opening slide left it, and the hourglass stays while it moves.
+ */
+const stopWhile = (moving: string, direction: "ltr" | "rtl", entity: string): SliderStateInput => ({
+	direction,
+	text_unconfirmed: `${moving} · slide to stop`,
+	text_pending: "Stopping…",
+	icon_unconfirmed: "mdi:timer-sand",
+	icon_pending: "mdi:timer-sand",
+	style: OPEN,
+	quick_confirm: true,
+	requires_feature: COVER_STOP,
+	confirm_action: action("cover.stop_cover", entity),
+});
+
 const action = (service: string, entity: string) => ({
 	action: "perform-action",
 	perform_action: service,
@@ -156,6 +177,8 @@ export const LOOKS: Readonly<Record<string, LookDefinition>> = {
 				style: OPEN,
 				confirm_action: action("cover.close_cover", entity),
 			},
+			opening: stopWhile("Opening", "rtl", entity),
+			closing: stopWhile("Closing", "ltr", entity),
 		}),
 	},
 };

@@ -233,12 +233,36 @@ export const forkStyles = css`
 		opacity: 0;
 	}
 
+	/* ---- quick_confirm (a moving garage door: touch or slide to stop) ----
+	   The whole track is the target. pan-y hands vertical moves to the page so a scroll
+	   that starts on the slider still scrolls; sideways moves reach the slider. The handle
+	   breathes like the waiting glow, so it reads as live while the door moves. */
+	.quick .track,
+	.quick .handle {
+		touch-action: pan-y;
+		cursor: pointer;
+	}
+	.slider:not([class*="theme-"]).quick .handle::after {
+		content: "";
+		position: absolute;
+		inset: -2px;
+		border-radius: 50%;
+		box-shadow: 0 0 8px 2px var(--_pending-color);
+		pointer-events: none;
+		opacity: 0;
+		animation: slide-confirm-pulse 1.2s ease-in-out infinite;
+	}
+
 	@media (prefers-reduced-motion: reduce) {
 		.fill-gradient .fill,
 		.liquid .handle,
 		.liquid.dragging .handle,
 		.liquid.returning .handle {
 			transition: none;
+		}
+		.slider:not([class*="theme-"]).quick .handle::after {
+			animation: none;
+			opacity: 0.6;
 		}
 	}
 `;

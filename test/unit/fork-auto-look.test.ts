@@ -47,7 +47,22 @@ describe("fork: lock and cover look from the entity", () => {
 		expect(s.states!.closed.confirm_action.perform_action).toBe("cover.open_cover");
 		expect(s.states!.open.confirm_action.perform_action).toBe("cover.close_cover");
 		expect(s.states!.closed.icon_pending).toBe("mdi:timer-sand");
-		expect(s.states).not.toHaveProperty("opening");
+		// Moving: touch or slide to stop, only on a cover that can stop (feature 8).
+		expect(s.states!.opening).toMatchObject({
+			direction: "rtl",
+			text_unconfirmed: "Opening · slide to stop",
+			text_pending: "Stopping…",
+			icon_unconfirmed: "mdi:timer-sand",
+			quick_confirm: true,
+			requires_feature: 8,
+			confirm_action: { perform_action: "cover.stop_cover", target: { entity_id: "cover.garage" } },
+		});
+		expect(s.states!.closing).toMatchObject({
+			direction: "ltr",
+			text_unconfirmed: "Closing · slide to stop",
+			quick_confirm: true,
+		});
+		expect(s.states!.closed.quick_confirm).toBeUndefined();
 		expect(s.states!.closed.icon_unconfirmed).toBe("auto:cover-closed");
 	});
 
@@ -139,5 +154,44 @@ describe("fork: lock and cover look from the entity", () => {
 		const before = JSON.stringify(input);
 		normalizeConfig(input);
 		expect(JSON.stringify(input)).toBe(before);
+	});
+});
+
+describe("fork: quick_confirm and requires_feature on states entries", () => {
+	const withEntry = (entry: Record<string, unknown>) =>
+		card([
+			{
+				entity: "cover.garage",
+				states: { opening: { confirm_action: { action: "toggle" }, ...entry } },
+			},
+		]);
+
+	it("are kept per entry", () => {
+		const { config, warnings } = normalizeConfig(
+			withEntry({ quick_confirm: true, requires_feature: 8 }),
+		);
+		expect(warnings).toEqual([]);
+		expect(config.sliders[0].states!.opening).toMatchObject({
+			quick_confirm: true,
+			requires_feature: 8,
+		});
+	});
+
+	it("are absent unless set", () => {
+		const entry = normalizeConfig(withEntry({})).config.sliders[0].states!.opening;
+		expect(entry).not.toHaveProperty("quick_confirm");
+		expect(entry).not.toHaveProperty("requires_feature");
+	});
+
+	it("reject bad values", () => {
+		expect(() => normalizeConfig(withEntry({ quick_confirm: "yes" }))).toThrow(/quick_confirm/);
+		expect(() => normalizeConfig(withEntry({ requires_feature: 2.5 }))).toThrow(/requires_feature/);
+		expect(() => normalizeConfig(withEntry({ requires_feature: 0 }))).toThrow(/requires_feature/);
+	});
+
+	it("a user's text on the slider does not drop the stop behaviour", () => {
+		const s = normalizeConfig(card([{ entity: "cover.garage", text_pending: "Wait" }])).config
+			.sliders[0];
+		expect(s.states!.opening).toMatchObject({ quick_confirm: true, requires_feature: 8 });
 	});
 });

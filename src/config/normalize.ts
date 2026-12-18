@@ -224,6 +224,8 @@ function normalizeSlider(
 					key !== "style" &&
 					key !== "confirm_action" &&
 					key !== "direction" &&
+					key !== "quick_confirm" &&
+					key !== "requires_feature" &&
 					(set(input[key]) ||
 						Object.entries(LEGACY_SLIDER_KEYS).some(
 							([old, now]) => now === key && set(input[old]),
@@ -426,6 +428,17 @@ function normalizeStates(
 			if (value !== undefined) states[state][key] = value;
 		}
 		if (style) states[state].style = style;
+		// Fork: per-entry only, no slider-level default.
+		if (normalizeBoolean(entry.quick_confirm, `${at}.quick_confirm`) === true) {
+			states[state].quick_confirm = true;
+		}
+		const feature = entry.requires_feature;
+		if (feature !== undefined && feature !== null) {
+			if (typeof feature !== "number" || !Number.isInteger(feature) || feature <= 0) {
+				throw new ConfigError(`${at}.requires_feature must be a whole number > 0`);
+			}
+			states[state].requires_feature = feature;
+		}
 	}
 	return { states, warnings };
 }
